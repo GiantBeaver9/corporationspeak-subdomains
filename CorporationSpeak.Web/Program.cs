@@ -988,6 +988,28 @@ app.MapGet("/hold", () => ServeSubdomainPage("hold.html"));
 app.MapGet("/docs", () => ServeSubdomainPage("docs.html"));
 app.MapGet("/nothing", () => ServeSubdomainPage("nothing.html"));
 app.MapGet("/greg", () => ServeSubdomainPage("greg.html"));
+app.MapGet("/links", () => ServeSubdomainPage("links.html"));
+
+// Random Roulette redirect: randomly picks a real tool OR a random user localhost:<1..65535> port!
+app.MapGet("/random", () =>
+{
+    if (Random.Shared.NextDouble() < 0.35)
+    {
+        var port = Random.Shared.NextDouble() < 0.25 ? 3000 : Random.Shared.Next(1, 65536);
+        string[] localPaths = ["/", "/synergy", "/admin", "/api/v1/nothing", "/payroll", "/graphql", "/dashboard", "/audit"];
+        var localPath = localPaths[Random.Shared.Next(localPaths.Length)];
+        return Results.Redirect($"http://localhost:{port}{localPath}");
+    }
+
+    string[] internalRoutes =
+    [
+        "/", "/hq", "/links", "/faas", "/greg", "/nothing", "/status", "/enterprise", "/reject",
+        "/sync", "/hold", "/docs", "/email", "/jiraautomation", "/accomplishment", "/oracle",
+        "/agenda", "/uncode", "/meeting", "/slogan", "/mfc", "/broadcast", "/translate", "/chart",
+        "/donate", "/cancel", "/consent", "/values", "/glossary", "/orgchart", "/careers", "/contact"
+    ];
+    return Results.Redirect(internalRoutes[Random.Shared.Next(internalRoutes.Length)]);
+});
 
 // Direct path aliases for Nothing API (so v1/v2 also work locally without Host header spoofing)
 app.Map("/api/v1/nothing/{**rest}", async (HttpContext ctx) =>

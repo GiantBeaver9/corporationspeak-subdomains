@@ -52,6 +52,8 @@
     { href: '/sync', label: 'Synergy Room', icon: '⚡' },
     { href: '/hold', label: 'Hold Queue', icon: '☎️' },
     { href: '/docs', label: 'Nothing API Docs', icon: '📜' },
+    { href: '/links', label: 'Links Portal', icon: '🔗' },
+    { href: '/random', label: 'Random Link', icon: '🎲' },
     { href: '/admin', label: 'Calibrate', icon: '🎛️' },
   ];
 

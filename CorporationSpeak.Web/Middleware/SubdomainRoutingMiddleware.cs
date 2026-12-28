@@ -29,6 +29,11 @@ public sealed class SubdomainAndCorporateHeadersMiddleware
         ["hold"] = "/hold",
         ["support"] = "/hold",
         ["docs"] = "/docs",
+        ["links"] = "/links",
+        ["portal"] = "/links",
+        ["intranet"] = "/links",
+        ["directory"] = "/links",
+        ["random"] = "/random",
 
         // Classic CorporationSpeak Suite (all ~21 tools also reachable as dedicated subdomains)
         ["email"] = "/email",

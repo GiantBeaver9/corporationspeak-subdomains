@@ -18,7 +18,9 @@
     { href: "/reject", label: "Reject" },
     { href: "/sync", label: "Synergy" },
     { href: "/hold", label: "Hold" },
-    { href: "/docs", label: "Docs" }
+    { href: "/docs", label: "Docs" },
+    { href: "/links", label: "Links" },
+    { href: "/random", label: "Random" }
   ];
 
   function currentPageKey() {
@@ -35,6 +37,7 @@
       if (sub === "sync" || sub === "synergy") return "/sync";
       if (sub === "hold" || sub === "support") return "/hold";
       if (sub === "docs") return "/docs";
+      if (sub === "links" || sub === "portal" || sub === "intranet" || sub === "directory") return "/links";
     }
     if (p.startsWith("/faas") || p.startsWith("/friday")) return "/faas";
     for (const item of NAV_ITEMS) {
@@ -110,6 +113,8 @@
               <a href="/faas">faas.</a>
               <a href="/status">status.</a>
               <a href="/docs">docs.</a>
+              <a href="/links">links.</a>
+              <a href="/random">random.</a>
             </div>
           </div>
         </footer>`;

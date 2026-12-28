@@ -42,6 +42,33 @@
     return Math.floor(Math.random() * 0xFFFFFF).toString(16).toUpperCase().padStart(6, '0');
   }
 
+  function randomLocalPort(allow3000Bias) {
+    if (allow3000Bias && Math.random() < 0.25) return 3000;
+    return Math.floor(Math.random() * 65535) + 1;
+  }
+
+  var LOCAL_PATHS = ['/', '/audit', '/synergy', '/admin', '/graphql', '/payroll', '/api/v1/nothing', '/dashboard', '/debug'];
+  var RANDOM_DESTS = [
+    { href: '/greg', label: '🪨 Greg' },
+    { href: '/nothing', label: '⭕ Nothing' },
+    { href: '/faas', label: '📆 Friday aaS' },
+    { href: '/cancel', label: '🪤 Cancel' },
+    { href: '/oracle', label: '🔮 Oracle' },
+    { href: '/hold', label: '☎️ Hold' },
+    { href: '/glossary', label: '📖 Glossary' },
+    { href: '/donate', label: '💸 Invest' },
+    { href: '/sync', label: '⚡ Synergy' },
+    { href: '/mfc', label: '🎉 Mandatory Fun' },
+    { href: '/jiraautomation', label: '⚙️ Agile DDoS' },
+    { href: '/reject', label: '🚫 Reject' }
+  ];
+
+  function randomLocalUrl(allow3000Bias) {
+    var port = randomLocalPort(allow3000Bias);
+    var p = LOCAL_PATHS[Math.floor(Math.random() * LOCAL_PATHS.length)];
+    return { port: port, url: 'http://localhost:' + port + p };
+  }
+
   function buildMessage() {
     var vw = window.innerWidth, vh = window.innerHeight;
     var tz = 'UTC';
@@ -83,6 +110,11 @@
     '.cs-tel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.1em;color:#ff8a8a;margin-bottom:3px;font-family:ui-monospace,Menlo,monospace;}' +
     '.cs-tel-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f04438;margin-right:5px;animation:cs-tel-pulse 1.1s infinite;}' +
     '.cs-tel-meta{margin-top:5px;font-size:10px;color:#8996b0;font-family:ui-monospace,Menlo,monospace;}' +
+    '.cs-tel-meta a{color:#7dd3fc;text-decoration:underline;}' +
+    '#cs-links-strip{background:#0f131b;border:1px solid #2c364d;border-radius:10px;padding:7px 10px;box-shadow:0 6px 20px rgba(0,0,0,.45);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 11px/1.2 ui-monospace,Menlo,monospace;}' +
+    '#cs-links-strip a{color:#93c5fd;text-decoration:none;background:#182032;border:1px solid #2a3754;border-radius:6px;padding:4px 7px;white-space:nowrap;}' +
+    '#cs-links-strip a:hover{border-color:#60a5fa;color:#fff;}' +
+    '#cs-links-strip a.is-loc{color:#fcd34d;border-color:#5c4516;background:#241c0c;}' +
     '@keyframes cs-tel-in{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:none;}}' +
     '@keyframes cs-tel-pulse{0%,100%{opacity:1;}50%{opacity:.25;}}' +
 
@@ -143,12 +175,37 @@
   copilotBtn.type = 'button';
   copilotBtn.innerHTML = '✨ Ask SynergyAI™ <span id="cs-copilot-badge">99+</span>';
 
+  var linksStrip = document.createElement('div');
+  linksStrip.id = 'cs-links-strip';
+
+  function populateLinksStrip() {
+    var locA = randomLocalUrl(true);
+    var locB = randomLocalUrl(false);
+    var picks = RANDOM_DESTS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2);
+    linksStrip.innerHTML =
+      '<a href="/links">🔗 Links</a>' +
+      '<a href="/random">🎲 Random</a>' +
+      '<a class="is-loc" href="' + locA.url + '" target="_blank" rel="noopener">💻 :' + locA.port + '</a>' +
+      '<a class="is-loc" href="' + locB.url + '" target="_blank" rel="noopener">💻 :' + locB.port + '</a>' +
+      '<a href="' + picks[0].href + '">' + picks[0].label + '</a>' +
+      '<a href="' + picks[1].href + '">' + picks[1].label + '</a>';
+    linksStrip.querySelectorAll('a.is-loc').forEach(function (a) {
+      a.addEventListener('click', function () {
+        var clickedHref = a.href;
+        pushToast('LOCALHOST CLICK RECORDED', 'Outbound navigation to ' + clickedHref + ' has been logged.');
+        setTimeout(populateLinksStrip, 250);
+      });
+    });
+  }
+  populateLinksStrip();
+
   var bloatPill = document.createElement('div');
   bloatPill.id = 'cs-bloat-pill';
   bloatPill.innerHTML = '<span>📡 RECORDED: <b id="cs-rec-cnt">' + recorded + '</b></span><span>·</span><span>🍪 1,429 TRACKERS</span><span>·</span><span>BLOAT: <b>99.8%</b></span>';
 
   tray.appendChild(copilotPop);
   tray.appendChild(cookieBox);
+  tray.appendChild(linksStrip);
   tray.appendChild(copilotBtn);
   tray.appendChild(bloatPill);
 
@@ -165,11 +222,16 @@
     el.className = 'cs-tel-toast';
     var head = customHead || HEADS[Math.floor(Math.random() * HEADS.length)];
     var body = customBody || buildMessage();
+    var audit = randomLocalUrl(true);
     el.innerHTML =
       '<div class="cs-tel-head"><span><i class="cs-tel-dot"></i>' + head + '</span><span>#' + recorded + '</span></div>' +
       '<div></div>' +
-      '<div class="cs-tel-meta">REC-' + fakeHash() + ' · STATUS: RECORDED · CLICK TO DISMISS (ALSO RECORDED)</div>';
+      '<div class="cs-tel-meta">REC-' + fakeHash() + ' · <a href="' + audit.url + '" target="_blank" rel="noopener">audit@localhost:' + audit.port + '</a> · CLICK TO DISMISS</div>';
     el.children[1].textContent = body;
+    var auditLink = el.querySelector('a');
+    if (auditLink) {
+      auditLink.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    }
 
     el.addEventListener('click', function () {
       dismissToast(el);
