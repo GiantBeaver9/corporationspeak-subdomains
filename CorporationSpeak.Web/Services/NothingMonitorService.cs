@@ -64,7 +64,8 @@ public sealed class NothingMonitorService
         var allowedHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "nothing.corporationspeak.com",
-            "nothingapi.corporationspeak.com"
+            "nothingapi.corporationspeak.com",
+            "greg.corporationspeak.com"
         };
         if (!allowedHosts.Contains(host))
         {

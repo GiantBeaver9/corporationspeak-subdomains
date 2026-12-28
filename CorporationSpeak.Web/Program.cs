@@ -14,6 +14,21 @@ builder.Services.AddSingleton<NothingMonitorService>();
 builder.Services.AddSingleton<CorporateSuiteService>();
 builder.Services.AddSingleton<SynergyStore>();
 
+// Nothing API Enterprise Edition DI (every layer, every lifetime, no reason)
+builder.Services.Configure<NothingOptions>(options =>
+{
+    options.SynergyLevel = 0;
+    options.ActionItemsCompleted = 0;
+    options.FinalResponseEta = "never";
+    options.CircleBack = "eventually";
+    options.EnterpriseDelayMilliseconds = 137;
+});
+builder.Services.AddSingleton<INothingRepository, NothingRepository>();
+builder.Services.AddScoped<INothingFactory, NothingFactory>();
+builder.Services.AddTransient<INothingService, NothingService>();
+builder.Services.AddSingleton<AbstractNothingProviderManagerFactory, AbstractNothingProviderManagerFactory>();
+builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddHostedService<FridaySpamHostedService>();
 builder.Services.AddHostedService<NothingMonitorHostedService>();
 
@@ -29,6 +44,15 @@ var app = builder.Build();
 
 // Initialize SQLite schema in App_Data
 app.Services.GetRequiredService<AppDb>().Initialize();
+
+// Dedicated pipeline for nothingapi.corporationspeak.com (204 on v1, 100+RST on v2, /help, 600 everywhere else)
+app.MapWhen(NothingApiEndpoints.IsNothingApiHost, nothingApp =>
+{
+    nothingApp.UseMiddleware<NothingCorrelationIdMiddleware>();
+    nothingApp.UseMiddleware<SynergyEnrichmentMiddleware>();
+    nothingApp.UseMiddleware<EnterpriseDelayMiddleware>();
+    nothingApp.Run(NothingApiEndpoints.HandleNothingApiRequestAsync);
+});
 
 app.UseMiddleware<SubdomainAndCorporateHeadersMiddleware>();
 app.UseStaticFiles();
@@ -60,6 +84,20 @@ app.MapGet("/careers", () => ServePage("careers.html"));
 app.MapGet("/sync", () => ServePage("sync.html"));
 app.MapGet("/hold", () => ServePage("hold.html"));
 app.MapGet("/docs", () => ServePage("docs.html"));
+app.MapGet("/nothing", () => ServePage("nothing.html"));
+app.MapGet("/greg", () => ServePage("greg.html"));
+
+// Direct path aliases for Nothing API (so v1/v2 also work locally without Host header spoofing)
+app.Map("/api/v1/nothing/{**rest}", async (HttpContext ctx) =>
+{
+    await Task.Delay(137, ctx.RequestAborted);
+    await NothingApiEndpoints.ExecuteNothingEndpointAsync(ctx, isV1: true);
+});
+app.Map("/api/v2/nothing/{**rest}", async (HttpContext ctx) =>
+{
+    await Task.Delay(137, ctx.RequestAborted);
+    await NothingApiEndpoints.ExecuteNothingEndpointAsync(ctx, isV1: false);
+});
 
 // ─── SIGNALR HUB ───────────────────────────────────────────────────────
 app.MapHub<SynergyHub>("/hubs/synergy");

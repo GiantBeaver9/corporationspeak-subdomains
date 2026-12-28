@@ -10,6 +10,8 @@
   const NAV_ITEMS = [
     { href: "/", label: "HQ" },
     { href: "/faas", label: "Friday aaS" },
+    { href: "/greg", label: "Greg" },
+    { href: "/nothing", label: "Nothing" },
     { href: "/status", label: "Status" },
     { href: "/enterprise", label: "Enterprise" },
     { href: "/careers", label: "Careers" },

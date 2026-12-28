@@ -2,7 +2,12 @@
 
 This single **ASP.NET Core 8.0** application powers the entire CorporationSpeak cinematic universe via both **path routing** and **subdomain host-header routing**.
 
-## 1. Publish Locally
+## 1. Deploy via SmarterASP Git Pull (Auto-Built `deploy` Branch) or Publish Locally
+
+Pushing to `main` automatically builds and force-pushes the compiled Release output (`CorporationSpeak.Web.dll`, `web.config`, `wwwroot/`, etc.) to the **`deploy`** branch via `.github/workflows/deploy-smarterasp.yml`.
+
+- **SmarterASP Git Pull**: Point SmarterASP at this repo's **`deploy`** branch (compiled, ready for IIS) — or **`main`** if your SmarterASP Git setup compiles `.csproj` automatically.
+- **Manual Publish**:
 
 ```bash
 cd CorporationSpeak.Web
@@ -24,6 +29,9 @@ In SmarterASP Control Panel → **Websites → Domain Pointers** (or Subdomains)
 | `sync.corporationspeak.com` | `/sync` | **All-Hands Synergy Board** (real-time SignalR buzzword war room) |
 | `hold.corporationspeak.com` | `/hold` | **Infinite Support Hold Queue** (position #4 → #1 → bumped back + `.ics` invite) |
 | `docs.corporationspeak.com` | `/docs` | **Nothing API & FaaS Docs** + Live Raw-HTTP Playground (`600`, `100+RST`, `204`) |
+| `nothing.corporationspeak.com` | `/nothing` | **Most Pointless App** (Do Nothing button, Greg the rock, infinite progress bar, 0-byte download) |
+| `greg.corporationspeak.com` | `/greg` | **Protect Greg** (canvas umbrella, food/water, wood-on-wood wind wall, toast defense game) |
+| `nothingapi.corporationspeak.com` | *(dedicated pipeline)* | **Nothing API Enterprise Edition** (`/api/v1/nothing` → `204`, `/api/v2/nothing` → `100+RST`, `/help`, `600 Unsynergistic`) |
 
 ## 3. Preventing SmarterASP `HTTP Error 500.35`
 

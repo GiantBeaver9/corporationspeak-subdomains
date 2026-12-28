@@ -18,7 +18,9 @@ public sealed class SubdomainAndCorporateHeadersMiddleware
         ["synergy"] = "/sync",
         ["hold"] = "/hold",
         ["support"] = "/hold",
-        ["docs"] = "/docs"
+        ["docs"] = "/docs",
+        ["nothing"] = "/nothing",
+        ["greg"] = "/greg"
     };
 
     public SubdomainAndCorporateHeadersMiddleware(RequestDelegate next)

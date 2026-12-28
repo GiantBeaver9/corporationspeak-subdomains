@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Greg</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#17202b;color:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+button{min-height:40px;font:inherit;cursor:pointer;border:0;border-radius:8px}
+.hud{position:fixed;top:14px;left:14px;z-index:5;background:rgba(10,16,24,.72);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px);min-width:210px}
+.hud .lab{font-size:11px;letter-spacing:.14em;font-weight:700;color:#aebccb;display:flex;justify-content:space-between;gap:18px}
+.hud .lab b{color:#fff;font-family:ui-monospace,Menlo,monospace;letter-spacing:0}
+.bar{height:10px;background:rgba(255,255,255,.14);border-radius:99px;margin:7px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#57c785;border-radius:99px;transition:width .25s,background .25s}
+.stats{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#c3d0dd;white-space:nowrap}
+.bar.small{height:6px;margin:4px 0 7px}
+.hud .lab.sub{font-size:10px;color:#93a5b8}
+#toasts{position:fixed;top:14px;right:14px;z-index:6;display:flex;flex-direction:column;gap:8px;width:min(318px,68vw);pointer-events:none}
+.toast{pointer-events:auto;background:#f7f9fb;color:#18222e;border-radius:10px;padding:10px 12px 10px 46px;position:relative;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer;animation:in .32s cubic-bezier(.2,1.4,.4,1);font-size:13.5px;line-height:1.35}
+.toast.out{opacity:0;transform:translateX(24px);transition:.3s}
+.toast .ic{position:absolute;left:11px;top:11px;width:24px;height:24px;border-radius:6px;background:#2456a6;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.toast.warn .ic{background:#c47b12}
+.toast .hd{font-size:10px;letter-spacing:.13em;font-weight:800;color:#71808f;margin-bottom:2px}
+@keyframes in{from{opacity:0;transform:translateX(40px)}}
+#warn{position:fixed;top:14px;left:50%;transform:translate(-50%,-140px);visibility:hidden;z-index:7;background:#f5b73d;color:#231a05;font-weight:800;letter-spacing:.08em;font-size:13px;padding:10px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .25s,visibility .25s;white-space:nowrap}
+#warn.on{transform:translate(-50%,0);visibility:visible}
+#ticker{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(8,13,20,.88);border-top:1px solid rgba(255,255,255,.14);overflow:hidden;padding:7px 0 calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#ticker div{display:inline-block;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#9fd3ae;animation:tick 38s linear infinite;padding-left:100%}
+@keyframes tick{to{transform:translateX(-100%)}}
+.ctl{position:fixed;left:14px;bottom:calc(46px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)}
+.ctl button{background:rgba(10,16,24,.72);color:#dbe5ee;border:1px solid rgba(255,255,255,.2);padding:0 14px;font-size:13px;font-weight:600;backdrop-filter:blur(6px)}
+.panel{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:18px;background:rgba(9,14,21,.34)}
+.panel[hidden]{display:none}
+.card{background:#f7f9fb;color:#18222e;border-radius:16px;max-width:430px;width:100%;padding:26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.5);text-align:center}
+.card .kick{font-size:11px;letter-spacing:.16em;font-weight:800;color:#71808f}
+.card h1{margin:8px 0 10px;font-size:34px;line-height:1.08;letter-spacing:-.02em}
+.card p{margin:0 0 12px;color:#435363;line-height:1.5;font-size:15px}
+.card .fine{font-size:13px;color:#71808f}
+.card button{background:#2456a6;color:#fff;font-weight:700;padding:0 22px;margin-top:8px}
+.card button:hover{background:#1c468a}
+.card .nums{font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.9;color:#435363;margin:6px 0 4px}
+@media(max-width:560px){.hud{min-width:0;padding:8px 10px}.stats{font-size:10.5px}.card h1{font-size:28px}#warn{font-size:11.5px;top:188px}#toasts{top:188px}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}#ticker div{animation-duration:120s}}
+</style>
+</head>
+<body>
+<canvas id="game" role="img" aria-label="Greg, a pet rock, staring at you from a pedestal. Move the umbrella to protect him from falling weather and toast, feed him, give him water, and throw wood on wood to wall him off from the wind."></canvas>
+
+<div class="hud" aria-label="Greg status">
+  <div class="lab"><span>SYNERGY</span><b id="hpnum">100%</b></div>
+  <div class="bar"><i id="hpbar"></i></div>
+  <div class="lab sub"><span>FOOD</span><b id="foodnum">78%</b></div>
+  <div class="bar small"><i id="foodbar" style="background:#e08a3c"></i></div>
+  <div class="lab sub"><span>WATER</span><b id="waternum">72%</b></div>
+  <div class="bar small"><i id="waterbar" style="background:#4aa3df"></i></div>
+  <div class="stats" id="stats">UPTIME 0:00 · BLOCKED 0 · AWARDS 0</div>
+  <div class="stats" id="gregStats">GREG · DEATHS 0</div>
+</div>
+
+<div id="warn">TOAST INBOUND — PLEASE ACTION IMMEDIATELY</div>
+<div id="toasts" aria-hidden="true"></div>
+
+<div class="ctl">
+  <button id="feedBtn" type="button" title="Feed Greg (F)">Feed Greg</button>
+  <button id="waterBtn" type="button" title="Give Greg water (W)">Give water</button>
+  <button id="woodBtn" type="button" title="Throw wood on other wood (B)">Throw wood</button>
+  <button id="pauseBtn" type="button">Pause</button>
+  <button id="soundBtn" type="button">Sound: on</button>
+</div>
+
+<div class="panel" id="startPanel">
+  <div class="card">
+    <div class="kick">CORPORATIONSPEAK · PEOPLE &amp; ROCKS</div>
+    <h1>Protect Greg.</h1>
+    <p>Greg is a rock. He will be staring at you for the duration of this engagement. Move your mouse, finger, or the arrow keys to hold the umbrella over him. Hits make him desynergize. At zero synergy, Greg dies.</p>
+    <p class="fine">For whatever reason, Greg also needs food and water — feed him (F), water him (W). Wind ignores umbrellas, so throw wood on other wood (B) to build his wall. Achievements will be issued. And occasionally, so will toast. <strong>Do not let the toast reach Greg.</strong></p>
+    <button id="startBtn" type="button">Begin synergizing</button>
+  </div>
+</div>
+
+<div class="panel" id="overPanel" hidden>
+  <div class="card">
+    <div class="kick">INCIDENT REPORT · SEVERITY: GREG</div>
+    <h1 id="deathTitle">Greg has died.</h1>
+    <p id="cause">He was a rock. This should have been easy.</p>
+    <div class="nums" id="finalNums"></div>
+    <button id="againBtn" type="button">Onboard Greg II</button>
+  </div>
+</div>
+
+<div id="ticker"><div id="tickText"></div></div>
+
+<script>
+"use strict";
+var cv=document.getElementById("game"),ctx=cv.getContext("2d");
+var W=0,H=0,DPR=1,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener("resize",resize);resize();
+
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function num(){var v=rnd(0.01,9.99),d=pick([2,2,3,3,4]);return (Math.random()<.18?"-":"")+v.toFixed(d);}
+function pct(){return rnd(0.01,99.99).toFixed(2)+"%";}
+function clamp(v,a,b){return v<a?a:v>b?b:v;}
+
+var state="ready",t=0,last=0,hp=100,blocked=0,awards=0,shake=0,flash=0,blink=0,nextBlink=2;
+var food=78,water=72,planks=0,deaths=0,gregNum=1,treats=[],flying=[];
+var windIn=17,windWarnIn=0,plankIn=18,feedCd=0,waterCd=0,woodCd=0,lowFood=false,lowWater=false,neglectIn=0;
+function roman(n){var T=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],o="";for(var i=0;i<T.length;i++){while(n>=T[i][0]){o+=T[i][1];n-=T[i][0];}}return o;}
+function gregName(n){n=n||gregNum;return "Greg"+(n>1?" "+roman(n):"");}
+function wallGeo(g){return{x:g.gx-g.rw/2-80,w:94,base:g.ground+30,ph:30,top:g.ground+30-planks*30};}
+function setWarn(txt){var w=document.getElementById("warn");w.textContent=txt;w.classList.add("on");}
+function clearWarn(){if(warnIn<=0&&windWarnIn<=0)document.getElementById("warn").classList.remove("on");}
+var hazards=[],parts=[],floats=[],spawnIn=0.6,awardIn=3,toastIn=16,warnIn=0,pointer={x:innerWidth/2,y:innerHeight/2},keys={};
+var ux=innerWidth/2,uprev=ux,muted=false,ac=null,milestones={};
+
+function geo(){
+  var gy=H*0.71, rw=clamp(Math.min(W,H)*0.34,150,250), rh=rw*0.78;
+  return{gx:W/2,gy:gy,rw:rw,rh:rh,ground:gy+rh/2+34,uy:gy-rh/2-clamp(H*0.16,86,140),ur:clamp(W*0.16,86,132)};
+}
+
+/* ---------- corporate speak ---------- */
+var HEADS=["ACHIEVEMENT UNLOCKED","PERFORMANCE NOTE","SYSTEM NOTIFICATION","HR UPDATE","QUARTERLY RECOGNITION","TOAST","ACTION ITEM","STAKEHOLDER UPDATE"];
+var LINES=[
+ "Synergy with Greg achieved, please continue synergizing",
+ "Manager alignment increased by {p}",
+ "Jira story point inflation +{n}",
+ "Greg's KPIs remain unmeasurable (+{n})",
+ "Circle-back scheduled for {i} stakeholders. Greg is one of them",
+ "Quarterly rock review: exceeds expectations by {p}",
+ "Standup complete. Greg said nothing. Velocity +{n}",
+ "Stakeholder confidence in Greg: {p}",
+ "Low-hanging fruit harvested: {n} units",
+ "Bandwidth allocated to Greg: {n}. Please do not reallocate",
+ "Deep dive into Greg concluded. Findings: rock",
+ "Parking-lot item added: Greg's feelings",
+ "Sprint retro: Greg blocked by weather, again",
+ "OKR update — Greg remains Greg (confidence {p})",
+ "Synergy leakage contained at {p}",
+ "Cross-functional alignment with Greg: {n} (unitless)",
+ "Thought leadership emitted by Greg: {n} decibels",
+ "Greg has been added to {i} recurring meetings",
+ "Deliverable delivered. It was Greg. He was already here",
+ "Escalation path clarified. It leads to Greg",
+ "Umbrella utilization currently at {p}",
+ "Greg's roadmap has been re-baselined (+{n} story points)",
+ "All-hands attended by Greg. Morale +{p}",
+ "Pivot considered. Greg declined to pivot",
+ "Per our last email, Greg is still a rock",
+ "Greg has been cc'd on {i} threads. He has read none",
+ "North-star metric updated. It points at Greg ({n}°)",
+ "Greg's calendar is now {p} meetings",
+ "Bandwidth check: Greg is at capacity. Greg is a rock",
+ "Action item: continue holding umbrella (owner: you, due: forever)",
+ "Greg's performance improvement plan is going great (+{n})",
+ "Sync with Greg rescheduled to never. Greg understands",
+ "Greg has achieved inbox zero by having no inbox",
+ "Value-add confirmed: {n}. Source: Greg",
+ "Greg's Q3 forecast revised to {n}, for reasons",
+ "Please welcome Greg to the team. He has always been here",
+ "Greg's offsite has been moved indoors. It is this room",
+ "Utilization report: Greg, {p}. Doing what? Unclear",
+ "Greg has been promoted to Senior Rock (+{n} scope)",
+ "Lessons learned documented. Greg was present for all {i}",
+ "Greg's synergy is currently {p} synergized",
+ "Desynergization risk assessed at {p}. Mitigation: umbrella",
+ "Greg's hydration roadmap has been re-baselined (+{n})",
+ "Wood-on-wood structural synergy confirmed at {p}",
+ "Wind has been cc'd on Greg's calendar ({i} gusts pending)",
+ "Greg's lunch has been expensed. Amount: {n} (unitless)"
+];
+function corpLine(s){
+  return s.replace("{p}",pct()).replace("{n}",num()).replace("{i}",String(2+Math.floor(Math.random()*40)));
+}
+function toast(head,body,warn){
+  var box=document.getElementById("toasts"),el=document.createElement("div");
+  el.className="toast"+(warn?" warn":"");
+  el.innerHTML='<span class="ic">'+(warn?"!":"✓")+'</span><div class="hd"></div><div class="bd"></div>';
+  el.querySelector(".hd").textContent=head;el.querySelector(".bd").textContent=body;
+  el.onclick=function(){dismiss(el);};
+  box.appendChild(el);
+  while(box.children.length>4)dismiss(box.firstChild,true);
+  setTimeout(function(){dismiss(el);},5600);
+  return el;
+}
+function dismiss(el,now){
+  if(!el||el.dataset.gone)return;el.dataset.gone=1;
+  if(now){el.remove();return;}
+  el.classList.add("out");setTimeout(function(){el.remove();},320);
+}
+function award(body){
+  awards++;toast(pick(HEADS),body||corpLine(pick(LINES)));
+  hp=clamp(hp+0.6,0,100);ding();updateHud();
+}
+function ticker(){
+  var items=["SYNERGY "+num(),"MANAGER ALIGNMENT "+pct(),"STORY POINTS +"+num(),"CIRCLE-BACKS "+Math.floor(rnd(2,90)),
+  "GREG CONFIDENCE "+pct(),"UMBRELLA UPTIME "+pct(),"TOAST RISK: ELEVATED","ROCK VELOCITY "+num(),
+  "STAKEHOLDERS ALIGNED "+Math.floor(rnd(1,400)),"Q3 GREG FORECAST "+num(),"MEETINGS ABOUT GREG "+Math.floor(rnd(3,60)),"GREGS LOST "+deaths,"WIND RISK: STRUCTURAL","WOOD-ON-WOOD SYNERGY "+pct()];
+  document.getElementById("tickText").textContent=items.join("   ·   ")+"   ·   ";
+}
+ticker();setInterval(ticker,20000);
+
+/* ---------- sound ---------- */
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();}
+function tone(f,d,type,g,when){
+  if(muted||!ac)return;var o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+(when||0);
+  o.type=type||"sine";o.frequency.value=f;v.gain.setValueAtTime(g||0.04,s);v.gain.exponentialRampToValueAtTime(0.0001,s+d);
+  o.connect(v);v.connect(ac.destination);o.start(s);o.stop(s+d+0.02);
+}
+function ding(){tone(880,.14,"sine",.035);tone(1318,.2,"sine",.03,.09);}
+function thud(){tone(72,.25,"triangle",.12);tone(48,.35,"sine",.1,.02);}
+function tickSnd(){tone(rnd(500,900),.05,"triangle",.015);}
+function alarm(){tone(660,.16,"square",.025);tone(660,.16,"square",.025,.22);}
+
+/* ---------- game flow ---------- */
+function reset(){
+  hp=100;blocked=0;awards=0;t=0;hazards=[];parts=[];floats=[];shake=0;flash=0;
+  food=78;water=72;planks=0;treats=[];flying=[];lowFood=false;lowWater=false;neglectIn=0;
+  feedCd=0;waterCd=0;woodCd=0;windIn=17;windWarnIn=0;plankIn=18;
+  spawnIn=0.7;awardIn=2.2;toastIn=rnd(15,20);warnIn=0;milestones={};
+  document.getElementById("warn").classList.remove("on");
+  document.getElementById("toasts").innerHTML="";updateHud();
+}
+function start(){
+  audio();gregNum=deaths+1;reset();state="playing";
+  document.getElementById("startPanel").hidden=true;
+  document.getElementById("overPanel").hidden=true;
+  document.getElementById("pauseBtn").textContent="Pause";
+}
+function die(cause){
+  if(state==="dead")return;
+  state="dead";deaths++;thud();shake=reduce?0:16;flash=0.7;
+  document.getElementById("deathTitle").textContent=gregName()+" has died.";
+  document.getElementById("againBtn").textContent="Onboard "+gregName(deaths+1);
+  document.getElementById("cause").textContent=cause;
+  var mm=Math.floor(t/60),ss=Math.floor(t%60);
+  document.getElementById("finalNums").innerHTML=
+    gregName()+" survived "+mm+":"+(ss<10?"0":"")+ss+" · blocked "+blocked+" hazards<br>"+
+    "Gregs lost this session: "+deaths+" · next up: "+gregName(deaths+1)+"<br>"+
+    "Achievements issued: "+awards+" · final synergy: "+num()+"<br>"+
+    "Story points inflated by +"+num()+" · alignment "+pct()+"<br>"+
+    "Root cause analysis scheduled. Greg will not attend.";
+  setTimeout(function(){document.getElementById("overPanel").hidden=false;},900);
+  toast("INCIDENT LOGGED","A postmortem has been scheduled. Attendance is mandatory. Greg is excused.",true);
+}
+function updateHud(){
+  var bar=document.getElementById("hpbar");
+  bar.style.width=clamp(hp,0,100)+"%";
+  bar.style.background=hp>55?"#57c785":hp>28?"#f5b73d":"#e05252";
+  document.getElementById("hpnum").textContent=Math.ceil(clamp(hp,0,100))+"%";
+  var mm=Math.floor(t/60),ss=Math.floor(t%60);
+  document.getElementById("stats").textContent="UPTIME "+mm+":"+(ss<10?"0":"")+ss+" · BLOCKED "+blocked+" · AWARDS "+awards;
+  document.getElementById("foodbar").style.width=clamp(food,0,100)+"%";
+  document.getElementById("foodnum").textContent=Math.ceil(clamp(food,0,100))+"%";
+  document.getElementById("waterbar").style.width=clamp(water,0,100)+"%";
+  document.getElementById("waternum").textContent=Math.ceil(clamp(water,0,100))+"%";
+  document.getElementById("gregStats").textContent=gregName().toUpperCase()+" · DEATHS "+deaths+" · WALL "+planks+" PLANKS";
+}
+
+/* ---------- Greg care: food, water, wood ---------- */
+function feedGreg(){
+  if(state!=="playing"||feedCd>0)return;
+  if(food>92){feedCd=0.8;toast("PERFORMANCE NOTE",gregName()+" is full. He is a rock, but he is full. (+ "+num()+" satiety)");return;}
+  feedCd=1.1;treats.push({kind:"food",t:0,dur:0.55,x0:90,y0:H-96});
+}
+function waterGreg(){
+  if(state!=="playing"||waterCd>0)return;
+  if(water>92){waterCd=0.8;toast("PERFORMANCE NOTE",gregName()+" is hydrated. Excess water has been parked in the parking lot. (+ "+num()+")");return;}
+  waterCd=1.1;treats.push({kind:"water",t:0,dur:0.55,x0:210,y0:H-96});
+}
+function throwWood(){
+  if(state!=="playing"||woodCd>0)return;
+  if(planks+flying.length>=6){woodCd=0.8;toast("ACTION ITEM","Wall is at maximum approved height. Legal has been notified. (+ "+num()+" compliance)");return;}
+  woodCd=0.32;flying.push({t:0,dur:0.5,x0:ux,y0:H-96,rot:rnd(-.5,.5)});
+}
+function arriveTreat(tr,g){
+  var mx=g.gx,my=g.gy+g.rh*0.22;
+  if(tr.kind==="food"){
+    food=clamp(food+38,0,100);burst(mx,my,"#e08a3c",12,140);
+    floatText(mx,my-30,"+FOOD","#f0b26b");
+    toast(pick(HEADS),gregName()+" has been fed. Nutritional synergy +"+num()+", please continue feeding");
+  }else{
+    water=clamp(water+38,0,100);burst(mx,my,"#7fc4ee",14,150);
+    floatText(mx,my-30,"+WATER","#9fd3f2");
+    toast(pick(HEADS),gregName()+" has been watered. Hydration alignment increased by "+pct());
+  }
+  hp=clamp(hp+1,0,100);ding();updateHud();
+}
+
+/* ---------- hazards ---------- */
+var TYPES={
+  rain:{dmg:2,sp:[430,620],r:5,w:44},
+  snow:{dmg:3,sp:[120,190],r:8,w:16},
+  hail:{dmg:6,sp:[380,520],r:9,w:16},
+  sun:{dmg:4,sp:[200,300],r:13,w:13},
+  bolt:{dmg:9,sp:[640,820],r:10,w:8}
+};
+function spawn(kind){
+  var g=geo(),x;
+  if(kind==="toast")x=g.gx+rnd(-150,150);
+  else x=Math.random()<0.68?g.gx+rnd(-240,240):rnd(30,W-30);
+  x=clamp(x,24,W-24);
+  if(kind==="toast"){
+    hazards.push({kind:kind,x:x,y:-50,vx:rnd(-14,14),vy:rnd(150,185),r:34,dmg:999,rot:rnd(-.4,.4),vr:rnd(-.7,.7),ph:rnd(0,6)});
+    return;
+  }
+  if(kind==="wind"){
+    hazards.push({kind:kind,x:-80,y:g.gy+rnd(-35,50),vx:rnd(340,430)+Math.min(t*0.5,90),vy:0,r:26,dmg:8,rot:0,vr:0,ph:rnd(0,6)});
+    return;
+  }
+  var pool=[],k;
+  for(k in TYPES){
+    if(k==="hail"&&t<8)continue;
+    if(k==="bolt"&&t<22)continue;
+    if(k==="sun"&&t<14)continue;
+    for(var i=0;i<TYPES[k].w;i++)pool.push(k);
+  }
+  kind=pick(pool);var T=TYPES[kind],ramp=1+Math.min(t/150,0.55);
+  hazards.push({kind:kind,x:x,y:-30,vx:kind==="snow"?0:rnd(-26,26),vy:rnd(T.sp[0],T.sp[1])*ramp*(H/800+0.35),r:T.r,dmg:T.dmg,rot:rnd(0,6),vr:rnd(-2,2),ph:rnd(0,6)});
+}
+function burst(x,y,color,n,sp){
+  for(var i=0;i<n;i++){var a=rnd(0,Math.PI*2),s=rnd(sp*0.3,sp);
+    parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:rnd(.3,.8),max:.8,color:color,r:rnd(1.5,3.6)});}
+}
+function floatText(x,y,s,color){floats.push({x:x,y:y,s:s,color:color,life:1.15});}
+
+function step(dt){
+  t+=dt;
+  /* umbrella follows pointer / keys */
+  if(keys.left)pointer.x-=560*dt;
+  if(keys.right)pointer.x+=560*dt;
+  pointer.x=clamp(pointer.x,30,W-30);
+  uprev=ux;ux+=(pointer.x-ux)*Math.min(1,dt*16);
+  var g=geo();
+
+  spawnIn-=dt;
+  if(spawnIn<=0){spawn();if(t>45&&Math.random()<.35)spawn();spawnIn=Math.max(.30,.85-t*0.0045)*rnd(.65,1.25);}
+  awardIn-=dt;
+  if(awardIn<=0){award();awardIn=rnd(4.5,8);}
+  toastIn-=dt;
+  if(toastIn<=0&&warnIn<=0){
+    warnIn=1.35;alarm();
+    setWarn("TOAST INBOUND — PLEASE ACTION IMMEDIATELY");
+    toast("TOAST","A toast is inbound. This is not a metaphor. Please action immediately.",true);
+  }
+  if(warnIn>0){warnIn-=dt;if(warnIn<=0){spawn("toast");toastIn=rnd(19,30);clearWarn();}}
+  /* wind: horizontal, umbrella-proof; only the wood wall stops it */
+  windIn-=dt;
+  if(windIn<=0&&windWarnIn<=0){
+    windWarnIn=1.5;alarm();
+    setWarn(planks>=5?"WIND INBOUND — WALL STATUS: WOOD":"WIND INBOUND — UMBRELLA WILL NOT HELP. THROW WOOD");
+    toast("WIND","A gust is inbound from the west. Umbrellas have been assessed and found decorative. Wood on wood, please.",true);
+  }
+  if(windWarnIn>0){windWarnIn-=dt;if(windWarnIn<=0){spawn("wind");windIn=rnd(17,26);clearWarn();}}
+  /* wall slowly degrades; maintenance is forever */
+  plankIn-=dt;
+  if(plankIn<=0){
+    plankIn=rnd(16,24);
+    if(planks>0){
+      planks--;var wg0=wallGeo(g);
+      burst(wg0.x+wg0.w/2,wg0.top,"#b5712f",10,130);
+      floatText(wg0.x+wg0.w/2,wg0.top-14,"PLANK DEGRADED","#e8b06b");thud();
+      toast("ACTION ITEM","A plank has degraded beyond synergistic usefulness. Wall now "+planks+" planks. Please throw more wood on the wood.");
+      updateHud();
+    }
+  }
+  /* Greg needs food and water, for whatever reason */
+  feedCd=Math.max(0,feedCd-dt);waterCd=Math.max(0,waterCd-dt);woodCd=Math.max(0,woodCd-dt);
+  food=clamp(food-1.15*dt,0,100);water=clamp(water-1.55*dt,0,100);
+  if(food<25&&!lowFood){lowFood=true;toast("HR UPDATE",gregName()+" is hungry. He is a rock. Feed him anyway. (+ "+num()+" urgency)",true);}
+  if(food>45)lowFood=false;
+  if(water<25&&!lowWater){lowWater=true;toast("HR UPDATE",gregName()+" is thirsty. Hydration synergy at "+pct()+". Please action water.",true);}
+  if(water>45)lowWater=false;
+  var drain=(food<=0?2.4:0)+(water<=0?2.4:0);
+  if(drain>0){
+    hp-=drain*dt;neglectIn-=dt;
+    if(neglectIn<=0){
+      neglectIn=1.6;
+      floatText(g.gx,g.gy-g.rh/2-16,"-SYNERGY · DESYNERGIZING ("+(food<=0&&water<=0?"hungry + thirsty":food<=0?"hungry":"thirsty")+")","#ff8a8a");
+    }
+    if(hp<=0){hp=0;updateHud();die(gregName()+" desynergized completely. He was a rock, and apparently also needed lunch.");return;}
+  }
+  /* treats arc into Greg's mouth; wood arcs onto the stack */
+  for(var ti=treats.length-1;ti>=0;ti--){
+    treats[ti].t+=dt;
+    if(treats[ti].t>=treats[ti].dur){var tr=treats.splice(ti,1)[0];arriveTreat(tr,g);}
+  }
+  for(var fi=flying.length-1;fi>=0;fi--){
+    flying[fi].t+=dt;
+    if(flying[fi].t>=flying[fi].dur){
+      flying.splice(fi,1);planks=Math.min(6,planks+1);
+      var wg1=wallGeo(g);burst(wg1.x+wg1.w/2,wg1.top+8,"#c98d4e",8,110);tickSnd();
+      hp=clamp(hp+0.4,0,100);
+      toast(pick(HEADS),"Wood successfully placed on other wood. Wall: "+planks+" planks. Structural synergy +"+num());
+      updateHud();
+    }
+  }
+
+  [10,25,50,100,200,400].forEach(function(m){
+    if(blocked>=m&&!milestones["b"+m]){milestones["b"+m]=1;award(m+" hazards deflected. Greg has been notified. Greg does not care (+ "+num()+" synergy)");}
+  });
+  [30,60,120,240].forEach(function(m){
+    if(t>=m&&!milestones["t"+m]){milestones["t"+m]=1;award("Greg has survived "+m+" seconds of employment. Retention bonus: "+num()+" (unitless)");}
+  });
+
+  for(var i=hazards.length-1;i>=0;i--){
+    var hz=hazards[i];
+    hz.ph+=dt*3;hz.rot+=hz.vr*dt;
+    hz.x+=(hz.vx+(hz.kind==="snow"?Math.sin(hz.ph)*46:0))*dt;
+    hz.y+=hz.vy*dt;
+    if(hz.kind==="wind"){
+      var wg=wallGeo(g);
+      if(planks>0&&hz.x>wg.x+wg.w-16&&hz.x<wg.x+wg.w+26&&hz.y>wg.top){
+        hazards.splice(i,1);blocked++;
+        var lost=Math.min(planks,Math.random()<0.35?2:1);planks-=lost;
+        burst(wg.x+wg.w,wg.top+16,"#c98d4e",18,200);thud();
+        floatText(wg.x+wg.w/2,wg.top-16,"WIND BLOCKED · -"+lost+" PLANK"+(lost>1?"S":""),"#e8b06b");
+        award("Wind blocked by wood-on-wood wall technology. Planks lost: "+lost+". Synergy preserved (+ "+num()+")");
+        updateHud();continue;
+      }
+      if(hz.x>=g.gx-14){
+        hazards.splice(i,1);
+        hp-=hz.dmg;shake=reduce?0:11;flash=0.5;
+        burst(g.gx-30,hz.y,"#cfe3f2",16,210);
+        floatText(g.gx,hz.y-34,"-"+hz.dmg+" SYNERGY · DESYNERGIZING","#ff8a8a");thud();updateHud();
+        if(hp<=0){hp=0;updateHud();die(gregName()+" was desynergized by wind. The umbrella watched. It could do nothing.");return;}
+        continue;
+      }
+      if(hz.x>W+120)hazards.splice(i,1);
+      continue;
+    }
+    /* umbrella canopy */
+    var ex=(hz.x-ux)/(g.ur+hz.r*.5),ey=(hz.y-g.uy)/(34+hz.r*.4);
+    if(hz.vy>0&&ex*ex+ey*ey<1&&hz.y<g.uy+16){
+      hazards.splice(i,1);blocked++;hp=clamp(hp+0.12,0,100);
+      if(hz.kind==="toast"){
+        burst(hz.x,hz.y,"#d99a4e",26,240);floatText(hz.x,hz.y-26,"TOAST NEUTRALIZED","#f5b73d");
+        award("Toast neutralized before it could reach Greg. Crisis averted (+ "+num()+" synergy)");thud();
+      }else{
+        burst(hz.x,hz.y,hz.kind==="sun"?"#f5a83d":hz.kind==="bolt"?"#f7d154":"#9fc7e8",7,150);tickSnd();
+      }
+      updateHud();continue;
+    }
+    /* Greg */
+    var gx2=(hz.x-g.gx)/(g.rw/2+hz.r*.45),gy2=(hz.y-g.gy)/(g.rh/2+hz.r*.45);
+    if(gx2*gx2+gy2*gy2<0.92){
+      hazards.splice(i,1);
+      if(hz.kind==="toast"){
+        burst(g.gx,g.gy-20,"#d99a4e",44,320);hp=0;updateHud();
+        die("The toast got "+gregName()+". He was a rock. This should have been easy.");
+        return;
+      }
+      hp-=hz.dmg;shake=reduce?0:Math.min(4+hz.dmg,13);flash=Math.min(.55,.16+hz.dmg*.045);
+      burst(hz.x,hz.y,"#c8d2dc",12,190);
+      floatText(hz.x,hz.y-18,"-"+hz.dmg+" SYNERGY · DESYNERGIZING","#ff8a8a");thud();updateHud();
+      if(hp<=0){hp=0;updateHud();die(gregName()+" desynergized to zero. He was a rock. This should have been easy.");return;}
+      continue;
+    }
+    if(hz.y>g.ground+8){
+      hazards.splice(i,1);
+      burst(hz.x,g.ground+6,hz.kind==="toast"?"#d99a4e":"#7e93a8",hz.kind==="toast"?18:5,120);
+      if(hz.kind==="toast")award("Toast missed Greg entirely and hit the floor. Logged as a win (+ "+num()+")");
+    }
+  }
+  updateHud();
+}
+
+/* ---------- drawing ---------- */
+function drawGreg(g,dt){
+  var sx=shake?rnd(-shake,shake)*0.5:0,sy=shake?rnd(-shake,shake)*0.35:0;
+  var cx=g.gx+sx,cy=g.gy+sy,rw=g.rw,rh=g.rh;
+  /* shadow + pedestal */
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.beginPath();ctx.ellipse(g.gx,g.ground+16,rw*0.72,16,0,0,7);ctx.fill();
+  ctx.fillStyle="#2b3746";ctx.fillRect(g.gx-rw*0.42,g.ground-2,rw*0.84,44);
+  ctx.fillStyle="#36455a";ctx.fillRect(g.gx-rw*0.5,g.ground-12,rw,14);
+  ctx.fillStyle="#c9a84c";ctx.fillRect(g.gx-46,g.ground+8,92,24);
+  ctx.fillStyle="#241c08";ctx.font="800 "+(gregName().length>6?11:14)+"px system-ui";ctx.textAlign="center";
+  ctx.fillText(gregName().toUpperCase(),g.gx,g.ground+25);
+  /* Greg himself: the exact rock from the nothing website (same SVG
+     geometry, facets, gradient, tiny dot eyes and small smile),
+     scaled into place. Only the gaze shift, blink, cracks and the
+     dead/low-hp faces are game additions. */
+  var lookX=pointer.x,lookY=pointer.y,best=1e9;
+  hazards.forEach(function(hz){var d=Math.hypot(hz.x-cx,hz.y-cy);if(d<best){best=d;if(d<330){lookX=hz.x;lookY=hz.y;}}});
+  var sc=rw/222; /* original rock spans x 62..284, y 38..198 */
+  ctx.save();
+  ctx.translate(cx-173*sc,cy-118*sc);ctx.scale(sc,sc);
+  function poly(pts){ctx.beginPath();pts.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();}
+  var grad=ctx.createLinearGradient(0,38,0,198);
+  grad.addColorStop(0,"#B7BCC4");grad.addColorStop(.45,"#8E949E");grad.addColorStop(1,"#5F656F");
+  ctx.beginPath();
+  ctx.moveTo(62,198);ctx.lineTo(78,118);ctx.lineTo(118,62);ctx.lineTo(172,38);
+  ctx.lineTo(232,52);ctx.lineTo(272,96);ctx.lineTo(284,162);ctx.lineTo(268,198);
+  ctx.quadraticCurveTo(170,214,62,198);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  ctx.strokeStyle="#454A52";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.14)";
+  poly([[118,62],[156,118],[138,196],[92,198],[78,118]]);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.13)";
+  poly([[232,52],[272,96],[258,150],[206,118],[196,66]]);ctx.fill();
+  ctx.fillStyle="rgba(0,0,0,.06)";
+  poly([[156,118],[206,118],[214,196],[138,196]]);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(96,96);ctx.lineTo(122,84);
+  ctx.moveTo(238,168);ctx.lineTo(262,176);
+  ctx.moveTo(104,168);ctx.lineTo(86,178);ctx.stroke();
+  /* cracks as synergy drops */
+  ctx.strokeStyle="rgba(24,32,42,.8)";ctx.lineWidth=2;
+  function crack(pts){ctx.beginPath();pts.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.stroke();}
+  if(hp<78)crack([[238,64],[248,82],[236,98],[250,112]]);
+  if(hp<52)crack([[92,112],[108,122],[98,140],[114,152]]);
+  if(hp<28)crack([[182,44],[174,66],[192,84],[182,104],[196,120]]);
+  /* tiny dot eyes, shifting a couple of units toward whatever
+     Greg is staring at (pointer, or nearest incoming threat) */
+  var la=Math.atan2(lookY-cy,lookX-cx),lx=Math.cos(la)*2.2,ly=Math.sin(la)*2.2;
+  [148,196].forEach(function(ex){
+    if(state==="dead"){
+      ctx.strokeStyle="#2F333A";ctx.lineWidth=2.6;
+      ctx.beginPath();
+      ctx.moveTo(ex-4.5,127.5);ctx.lineTo(ex+4.5,136.5);
+      ctx.moveTo(ex+4.5,127.5);ctx.lineTo(ex-4.5,136.5);ctx.stroke();
+    }else if(blink>0){
+      ctx.strokeStyle="#2F333A";ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(ex-4,132);ctx.lineTo(ex+4,132);ctx.stroke();
+    }else{
+      ctx.fillStyle="#2F333A";ctx.beginPath();ctx.arc(ex+lx,132+ly,5,0,7);ctx.fill();
+      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(ex+lx+1.5,132+ly-1.5,1.6,0,7);ctx.fill();
+    }
+  });
+  /* small smile (flattens to a frown when hurt, O when dead) */
+  ctx.strokeStyle="#2F333A";ctx.lineWidth=3;ctx.lineCap="round";
+  ctx.beginPath();
+  if(state==="dead")ctx.arc(172,160,4.5,0,7);
+  else if(hp<35){ctx.moveTo(158,163);ctx.quadraticCurveTo(172,156,186,163);}
+  else{ctx.moveTo(158,158);ctx.quadraticCurveTo(172,164,186,158);}
+  ctx.stroke();
+  ctx.restore();
+  /* sweat when threatened */
+  if(state==="playing"&&(best<250||hp<30)){
+    ctx.fillStyle="#8fd0f2";
+    var wob=Math.sin(performance.now()/140)*2;
+    [[-.44,-.3],[.46,-.24]].forEach(function(p,i){
+      var x=cx+p[0]*rw,y=cy+p[1]*rh+wob*(i?-1:1);
+      ctx.beginPath();ctx.moveTo(x,y-9);ctx.quadraticCurveTo(x+6,y+4,x,y+8);
+      ctx.quadraticCurveTo(x-6,y+4,x,y-9);ctx.fill();});
+  }
+}
+function drawUmbrella(g){
+  var tilt=clamp((ux-uprev)*0.012,-.28,.28);
+  ctx.save();ctx.translate(ux,g.uy);ctx.rotate(tilt);
+  var r=g.ur;
+  for(var i=0;i<6;i++){
+    var a0=Math.PI+(Math.PI/6)*i,a1=Math.PI+(Math.PI/6)*(i+1);
+    ctx.fillStyle=i%2?"#2456a6":"#2e6bc4";
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.arc(0,0,r,a0,a1);
+    ctx.quadraticCurveTo(Math.cos((a0+a1)/2)*r*.86,Math.sin((a0+a1)/2)*r*.86+10,0,0);
+    ctx.fill();
+  }
+  ctx.strokeStyle="rgba(10,20,36,.5)";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(0,0,r,Math.PI,0);ctx.stroke();
+  ctx.strokeStyle="#d7e1ec";ctx.lineWidth=4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(0,-r-8);ctx.lineTo(0,64);
+  ctx.arc(11,64,11,Math.PI,Math.PI*0.15,true);ctx.stroke();
+  ctx.fillStyle="#f5b73d";ctx.beginPath();ctx.arc(0,-r-10,4.5,0,7);ctx.fill();
+  ctx.restore();
+}
+function drawHazard(hz){
+  ctx.save();ctx.translate(hz.x,hz.y);
+  if(hz.kind==="rain"){
+    ctx.strokeStyle="#7fb6e6";ctx.lineWidth=3;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(-3,9);ctx.stroke();
+    ctx.fillStyle="#a8d2f2";ctx.beginPath();ctx.arc(-3,11,3.4,0,7);ctx.fill();
+  }else if(hz.kind==="hail"){
+    ctx.fillStyle="#eaf4fc";ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();
+    ctx.fillStyle="rgba(140,180,220,.7)";ctx.beginPath();ctx.arc(3,3,5,0,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-3,-3,3,0,7);ctx.fill();
+  }else if(hz.kind==="snow"){
+    ctx.rotate(hz.rot);ctx.strokeStyle="#eef6fd";ctx.lineWidth=2.4;ctx.lineCap="round";
+    for(var i=0;i<3;i++){ctx.rotate(Math.PI/3);ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();}
+  }else if(hz.kind==="sun"){
+    ctx.rotate(hz.rot*.4);ctx.strokeStyle="#f5a83d";ctx.lineWidth=3.4;ctx.lineCap="round";
+    for(var j=0;j<8;j++){var a=j*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*15,Math.sin(a)*15);ctx.lineTo(Math.cos(a)*21,Math.sin(a)*21);ctx.stroke();}
+    ctx.fillStyle="#f7c948";ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();
+    ctx.fillStyle="#e08a1e";ctx.beginPath();ctx.arc(-4,-2,1.8,0,7);ctx.arc(4,-2,1.8,0,7);ctx.fill();
+    ctx.strokeStyle="#e08a1e";ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,2,5,.3,Math.PI-.3);ctx.stroke();
+  }else if(hz.kind==="bolt"){
+    ctx.fillStyle="#f7d154";ctx.strokeStyle="#d9a514";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(4,-22);ctx.lineTo(-9,4);ctx.lineTo(-1,4);ctx.lineTo(-5,24);ctx.lineTo(11,-5);ctx.lineTo(2,-5);ctx.closePath();ctx.fill();ctx.stroke();
+  }else if(hz.kind==="wind"){
+    ctx.strokeStyle="rgba(207,227,242,.9)";ctx.lineWidth=3.4;ctx.lineCap="round";
+    [-20,-7,7,20].forEach(function(off,i){
+      var len=64-i*7,wob=Math.sin(hz.ph*2+i*1.7)*4;
+      ctx.beginPath();ctx.moveTo(-len,off+wob);
+      ctx.quadraticCurveTo(-len/2,off-7+wob,6,off+wob);ctx.stroke();
+    });
+    ctx.beginPath();ctx.arc(16,-2,10,-.4,3.6);ctx.stroke();
+    ctx.beginPath();ctx.arc(30,10,7,2.8,6.4);ctx.stroke();
+  }else if(hz.kind==="toast"){
+    ctx.rotate(hz.rot);
+    ctx.fillStyle="#b5712f";
+    ctx.beginPath();
+    ctx.moveTo(-26,30);ctx.lineTo(-26,-8);
+    ctx.quadraticCurveTo(-34,-30,-14,-32);ctx.quadraticCurveTo(0,-40,14,-32);
+    ctx.quadraticCurveTo(34,-30,26,-8);ctx.lineTo(26,30);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#eec27f";
+    ctx.beginPath();
+    ctx.moveTo(-19,24);ctx.lineTo(-19,-7);
+    ctx.quadraticCurveTo(-25,-23,-11,-25);ctx.quadraticCurveTo(0,-31,11,-25);
+    ctx.quadraticCurveTo(25,-23,19,-7);ctx.lineTo(19,24);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(181,113,47,.5)";
+    [[-8,-8],[9,4],[-3,14]].forEach(function(p){ctx.beginPath();ctx.ellipse(p[0],p[1],5,3.6,.5,0,7);ctx.fill();});
+  }
+  ctx.restore();
+}
+function draw(dt){
+  var g=geo();
+  var bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#1d2a3a");bg.addColorStop(.72,"#27384c");bg.addColorStop(.73,"#1a2534");bg.addColorStop(1,"#141e2a");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  /* window blinds */
+  ctx.fillStyle="rgba(255,255,255,.045)";
+  for(var y=26;y<H*0.72;y+=26)ctx.fillRect(0,y,W,9);
+  /* worthless KPI chart on the wall */
+  ctx.strokeStyle="rgba(143,208,242,.20)";ctx.lineWidth=2;ctx.beginPath();
+  var cw=Math.min(W*0.5,460),cx0=W/2-cw/2,cy0=H*0.15;
+  for(var i=0;i<=10;i++){var x=cx0+cw*i/10,y2=cy0+Math.sin(i*1.7)*22-i*2.2;i?ctx.lineTo(x,y2):ctx.moveTo(x,y2);}
+  ctx.stroke();
+  ctx.fillStyle="rgba(200,216,232,.4)";ctx.font="700 10px ui-monospace,monospace";ctx.textAlign="left";
+  ctx.fillText("GREG SYNERGY (Q3, UNAUDITED)",cx0,cy0-34);
+  /* spotlight */
+  var spot=ctx.createRadialGradient(g.gx,g.gy,20,g.gx,g.gy,g.rw*2.1);
+  spot.addColorStop(0,"rgba(255,240,200,.20)");spot.addColorStop(1,"rgba(255,240,200,0)");
+  ctx.fillStyle=spot;ctx.fillRect(0,0,W,H);
+  /* floor line */
+  ctx.fillStyle="rgba(255,255,255,.09)";ctx.fillRect(0,g.ground+42,W,2);
+
+  hazards.forEach(drawHazard);
+  /* the wall: wood thrown on other wood, beside Greg */
+  var wg=wallGeo(g);
+  for(var pi=0;pi<planks;pi++){
+    var py=wg.base-(pi+1)*wg.ph+3,poff=(pi%2?3:-3);
+    ctx.save();ctx.translate(wg.x+wg.w/2+poff,py+12);ctx.rotate((pi%2?1:-1)*0.018);
+    ctx.fillStyle=pi%2?"#a9743a":"#bb843f";
+    ctx.fillRect(-wg.w/2,-12,wg.w,24);
+    ctx.strokeStyle="rgba(70,42,14,.65)";ctx.lineWidth=2;ctx.strokeRect(-wg.w/2,-12,wg.w,24);
+    ctx.strokeStyle="rgba(90,55,20,.5)";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(-wg.w/2+8,-4);ctx.lineTo(wg.w/2-10,-5);
+    ctx.moveTo(-wg.w/2+12,5);ctx.lineTo(wg.w/2-8,4);ctx.stroke();
+    ctx.fillStyle="#5d3c17";
+    ctx.beginPath();ctx.arc(-wg.w/2+9,0,2.2,0,7);ctx.arc(wg.w/2-9,0,2.2,0,7);ctx.fill();
+    ctx.restore();
+  }
+  if(state==="playing"&&planks===0){
+    ctx.fillStyle="rgba(220,232,244,.55)";ctx.font="700 10.5px ui-monospace,monospace";ctx.textAlign="center";
+    ctx.fillText("WALL GOES HERE",wg.x+wg.w/2,wg.base-8);
+    ctx.fillText("(THROW WOOD)",wg.x+wg.w/2,wg.base+6);
+  }
+  drawGreg(g,dt);
+  if(state!=="dead")drawUmbrella(g);
+  /* food / water in flight */
+  treats.forEach(function(tr){
+    var k=tr.t/tr.dur,mx=g.gx,my=g.gy+g.rh*0.22;
+    var cxp=(tr.x0+mx)/2,cyp=Math.min(tr.y0,my)-150;
+    var x=(1-k)*(1-k)*tr.x0+2*(1-k)*k*cxp+k*k*mx;
+    var y=(1-k)*(1-k)*tr.y0+2*(1-k)*k*cyp+k*k*my;
+    ctx.save();ctx.translate(x,y);ctx.rotate(k*5);
+    if(tr.kind==="food"){
+      ctx.fillStyle="#d64541";ctx.beginPath();ctx.arc(0,2,11,0,7);ctx.fill();
+      ctx.strokeStyle="#6b4423";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(0,-8);ctx.quadraticCurveTo(2,-14,6,-15);ctx.stroke();
+      ctx.fillStyle="#57a65a";ctx.beginPath();ctx.ellipse(8,-12,6,3.4,-.5,0,7);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();ctx.arc(-4,-2,3,0,7);ctx.fill();
+    }else{
+      ctx.fillStyle="#5db2e8";ctx.beginPath();
+      ctx.moveTo(0,-14);ctx.quadraticCurveTo(10,2,7,8);ctx.quadraticCurveTo(3,14,0,14);
+      ctx.quadraticCurveTo(-3,14,-7,8);ctx.quadraticCurveTo(-10,2,0,-14);ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.6)";ctx.beginPath();ctx.arc(-3,4,2.6,0,7);ctx.fill();
+    }
+    ctx.restore();
+  });
+  /* wood in flight, on its way to other wood */
+  flying.forEach(function(fl){
+    var k=fl.t/fl.dur,wg2=wallGeo(g);
+    var tx=wg2.x+wg2.w/2,ty=wg2.top-14;
+    var cxp=(fl.x0+tx)/2,cyp=Math.min(fl.y0,ty)-170;
+    var x=(1-k)*(1-k)*fl.x0+2*(1-k)*k*cxp+k*k*tx;
+    var y=(1-k)*(1-k)*fl.y0+2*(1-k)*k*cyp+k*k*ty;
+    ctx.save();ctx.translate(x,y);ctx.rotate(fl.rot+k*4);
+    ctx.fillStyle="#bb843f";ctx.fillRect(-wg2.w/2,-12,wg2.w,24);
+    ctx.strokeStyle="rgba(70,42,14,.65)";ctx.lineWidth=2;ctx.strokeRect(-wg2.w/2,-12,wg2.w,24);
+    ctx.restore();
+  });
+
+  parts=parts.filter(function(p){return p.life>0;});
+  parts.forEach(function(p){
+    p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;
+    ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();ctx.globalAlpha=1;
+  });
+  floats=floats.filter(function(f){return f.life>0;});
+  floats.forEach(function(f){
+    f.life-=dt;f.y-=34*dt;
+    ctx.globalAlpha=clamp(f.life,0,1);ctx.fillStyle=f.color;
+    ctx.font="800 13px ui-monospace,monospace";ctx.textAlign="center";
+    ctx.fillText(f.s,f.x,f.y);ctx.globalAlpha=1;
+  });
+  if(flash>0){
+    var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.32,W/2,H/2,Math.max(W,H)*.72);
+    vg.addColorStop(0,"rgba(220,40,40,0)");vg.addColorStop(1,"rgba(220,40,40,"+flash+")");
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*1.6);
+  }
+  if(shake>0)shake=Math.max(0,shake-dt*46);
+}
+
+function frame(ts){
+  var dt=Math.min((ts-last)/1000||0,0.05);last=ts;
+  nextBlink-=dt;
+  if(nextBlink<=0){blink=0.13;nextBlink=rnd(1.8,4.6);}
+  if(blink>0)blink-=dt;
+  if(state==="playing")step(dt);
+  else{uprev=ux;ux+=(pointer.x-ux)*Math.min(1,dt*16);}
+  draw(dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+updateHud();
+
+/* ---------- input ---------- */
+function setPointer(e){pointer.x=e.clientX;pointer.y=e.clientY;}
+addEventListener("pointermove",setPointer);
+addEventListener("pointerdown",function(e){setPointer(e);});
+cv.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+addEventListener("keydown",function(e){
+  if(e.key==="ArrowLeft"||e.key==="a")keys.left=true;
+  if(e.key==="ArrowRight"||e.key==="d")keys.right=true;
+  if(e.key==="f"||e.key==="F")feedGreg();
+  if(e.key==="w"||e.key==="W")waterGreg();
+  if(e.key==="b"||e.key==="B")throwWood();
+  if(e.key===" "&&(state==="ready"||state==="dead")){e.preventDefault();start();}
+});
+addEventListener("keyup",function(e){
+  if(e.key==="ArrowLeft"||e.key==="a")keys.left=false;
+  if(e.key==="ArrowRight"||e.key==="d")keys.right=false;
+});
+document.getElementById("feedBtn").onclick=function(){audio();feedGreg();};
+document.getElementById("waterBtn").onclick=function(){audio();waterGreg();};
+document.getElementById("woodBtn").onclick=function(){audio();throwWood();};
+document.getElementById("startBtn").onclick=start;
+document.getElementById("againBtn").onclick=start;
+var pauseBtn=document.getElementById("pauseBtn");
+function togglePause(){
+  if(state==="playing"){state="paused";pauseBtn.textContent="Resume";toast("MEETING PAUSED","Greg will wait. Greg is excellent at waiting. (+ "+num()+" patience)");}
+  else if(state==="paused"){state="playing";pauseBtn.textContent="Pause";}
+}
+pauseBtn.onclick=togglePause;
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&state==="playing")togglePause();
+});
+var soundBtn=document.getElementById("soundBtn");
+soundBtn.onclick=function(){muted=!muted;soundBtn.textContent="Sound: "+(muted?"off":"on");if(!muted)audio();};
+</script>
+</body>
+</html>
