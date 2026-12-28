@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Enterprise API documentation for nothingapi.corporationspeak.com (v1, v2, HTTP 600 Unsynergistic) and Friday as a Service webhooks, with a live raw-HTTP playground.">
+  <title>Developer Documentation | Nothing API &amp; FaaS</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/corp.css">
+</head>
+<body>
+  <div id="corp-header"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">docs.corporationspeak.com &middot; API Reference v0.0.0 (Deprecated Forever)</p>
+      <h1>Enterprise Docs for <em>Nothing</em>.</h1>
+      <p class="hero-sub">
+        Complete integration guide for <code>http://nothingapi.corporationspeak.com</code> (including <code>HTTP 600 Unsynergistic</code>, <code>HTTP 100 Continue</code> + TCP reset, and the custom <code>SYNERGIZE</code> verb) plus our <strong>Friday as a Service</strong> webhook API.
+      </p>
+    </section>
+
+    <!-- Live Raw-HTTP Playground -->
+    <section class="section card" id="playground" aria-labelledby="pg-heading">
+      <div class="section-head" style="margin-block-end:1rem;">
+        <h2 id="pg-heading">Live Raw-HTTP Playground (Hits Real <code>nothingapi</code>)</h2>
+        <p class="mono">Uses raw TCP socket so HTTP 600 &amp; 100+RST display verbatim</p>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:end;margin-block-end:1rem;">
+        <div class="field" style="margin:0;flex:0 0 150px;">
+          <label for="pg-method">HTTP Verb</label>
+          <select id="pg-method">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="SYNERGIZE">SYNERGIZE</option>
+            <option value="OPTIONS">OPTIONS</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;flex:1 1 280px;">
+          <label for="pg-endpoint">Live Endpoint</label>
+          <select id="pg-endpoint">
+            <option value="nothingapi.corporationspeak.com|/api/v1/nothing">http://nothingapi.corporationspeak.com/api/v1/nothing (204 No Content)</option>
+            <option value="nothingapi.corporationspeak.com|/api/v2/nothing">http://nothingapi.corporationspeak.com/api/v2/nothing (100 Continue + TCP RST)</option>
+            <option value="nothingapi.corporationspeak.com|/">http://nothingapi.corporationspeak.com/ (600 Unsynergistic)</option>
+            <option value="nothing.corporationspeak.com|/">http://nothing.corporationspeak.com/ (200 OK)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-run-probe">Send Raw HTTP Request</button>
+      </div>
+
+      <figure class="code-figure">
+        <figcaption id="pg-caption">Raw wire response</figcaption>
+        <pre role="region" aria-labelledby="pg-caption" tabindex="0"><code id="pg-output">Click "Send Raw HTTP Request" to probe your live SmarterASP endpoints...</code></pre>
+      </figure>
+    </section>
+
+    <!-- Endpoint Reference -->
+    <section class="section" aria-labelledby="ref-heading">
+      <div class="section-head">
+        <h2 id="ref-heading">Nothing API Reference</h2>
+        <p class="mono">Deprecation: true &middot; Sunset: eventually</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge badge-ok">HTTP 204 No Content</span>
+          <h3 class="mono" style="margin:0.65rem 0 0.35rem;font-size:1rem;">GET /api/v1/nothing</h3>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+            Returns zero bytes with <code>X-Final-Response: this is it. there is no body.</code> and <code>X-Synergy-Level: 0</code>. Deprecated in favor of v2, which links back to v1.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-warn">HTTP 100 + TCP RST</span>
+          <h3 class="mono" style="margin:0.65rem 0 0.35rem;font-size:1rem;">GET /api/v2/nothing</h3>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+            Next-gen nothingness: sends <code>HTTP/1.1 100 Continue</code> with <code>X-Final-Response: never</code>, then immediately slams the TCP socket shut. 14% emptier than v1.
+          </p>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-danger">HTTP 600 Unsynergistic</span>
+          <h3 class="mono" style="margin:0.65rem 0 0.35rem;font-size:1rem;">ANY /</h3>
+          <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+            Emits non-RFC status <code>600 Unsynergistic</code> informing callers their request does not align and advising we circle back after talking to legal.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SDK Snippets -->
+    <section class="section" aria-labelledby="sdk-heading">
+      <div class="section-head">
+        <h2 id="sdk-heading">Enterprise Integration Snippets</h2>
+        <p>Copy-paste into production immediately.</p>
+      </div>
+
+      <div class="grid-2">
+        <figure class="code-figure card">
+          <figcaption id="cap-curl">cURL (with SYNERGIZE method)</figcaption>
+          <pre role="region" aria-labelledby="cap-curl" tabindex="0"><code>curl -i -X SYNERGIZE \
+  http://nothingapi.corporationspeak.com/api/v1/nothing
+
+# Register a Friday as a Service webhook:
+curl -X POST http://faas.corporationspeak.com/api/faas/subscriptions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://discord.com/api/webhooks/...",
+    "timeZoneId": "America/Los_Angeles",
+    "intervalSeconds": 60,
+    "persona": "passive-aggressive"
+  }'</code></pre>
+        </figure>
+
+        <figure class="code-figure card">
+          <figcaption id="cap-csharp">C# / .NET 8 (SmarterASP Ready)</figcaption>
+          <pre role="region" aria-labelledby="cap-csharp" tabindex="0"><code>using var http = new HttpClient();
+var res = await http.GetAsync(
+    "http://nothingapi.corporationspeak.com/api/v1/nothing");
+
+// Expected: 204 No Content, 0 bytes, X-Synergy-Level: 0
+Console.WriteLine((int)res.StatusCode);
+
+// Keep SmarterASP IIS App Pool awake for FaaS spam:
+// Schedule a cron job to POST /api/faas/tick every minute!</code></pre>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Migration Guide -->
+    <section class="section card" aria-labelledby="mig-heading">
+      <h2 id="mig-heading" style="margin:0 0 0.65rem;font-weight:900;">Migrating from Nothing v1 to Nothing v2</h2>
+      <ol style="margin:0;padding-inline-start:1.3rem;color:var(--muted);display:grid;gap:0.45rem;">
+        <li>Update your base path from <code>/api/v1/nothing</code> to <code>/api/v2/nothing</code>.</li>
+        <li>Remove any code that expects a final HTTP status code; v2 emits <code>100 Continue</code> and terminates the TCP connection with a graceful reset.</li>
+        <li>Note that <code>Link</code> headers point circularly between v1 and v2; do not implement recursive migration scripts without consulting Legal.</li>
+        <li>Budget 14.033 story points for this upgrade.</li>
+      </ol>
+    </section>
+  </main>
+
+  <div id="corp-footer"></div>
+
+  <script src="/js/corp.js"></script>
+  <script>
+    (() => {
+      const btn = document.getElementById("btn-run-probe");
+      const out = document.getElementById("pg-output");
+      const methodSel = document.getElementById("pg-method");
+      const endSel = document.getElementById("pg-endpoint");
+
+      async function runProbe() {
+        btn.disabled = true;
+        out.textContent = "Opening raw TCP socket to CorporationSpeak IIS edge...";
+        const [host, path] = endSel.value.split("|");
+        try {
+          const res = await fetch("/api/docs/probe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ host, path, method: methodSel.value })
+          });
+          const d = await res.json();
+          const hdrLines = Object.entries(d.headers || {})
+            .map(([k, v]) => `${k}: ${v}`)
+            .join("\n");
+          const rstNote = d.connectionResetByPeer
+            ? "\n\n[TCP SOCKET EVENT: Connection reset by peer — working as designed!]"
+            : "";
+          const bodySection = d.body ? `\n\n${d.body}` : "\n\n[0 bytes body — pure nothing]";
+          out.textContent =
+            `> ${d.method} ${d.targetUrl} (${d.latencyMs}ms)\n` +
+            `HTTP/1.1 ${d.statusCode} ${d.reasonPhrase}\n` +
+            `${hdrLines}${bodySection}${rstNote}`;
+        } catch (err) {
+          out.textContent = `Probe failed: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener("click", runProbe);
+    })();
+  </script>
+</body>
+</html>

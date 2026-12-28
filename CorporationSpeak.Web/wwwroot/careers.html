@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CorporationSpeak Careers & Instant Rejection Portal — Apply in 10 seconds, get rejected in 1.45 seconds with a deeply sincere corporate form letter.">
+  <title>Careers &amp; Instant Rejection Portal | CorporationSpeak</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/corp.css">
+</head>
+<body>
+  <div id="corp-header"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">careers.corporationspeak.com &middot; Equal Opportunity Rejection Employer</p>
+      <h1>Build your career on <em>nothing</em>.</h1>
+      <p class="hero-sub">
+        We are aggressively not hiring across all departments. Submit an application below and our AI-powered Applicant Tracking System will carefully ignore it for 1.45 seconds before generating a bespoke, painfully polite rejection letter.
+      </p>
+      <p class="mono" style="margin-top:0.85rem;font-size:0.85rem;color:var(--muted);">
+        Dreams Crushed This Quarter: <strong id="dreams-count" style="color:var(--red);">—</strong>
+      </p>
+    </section>
+
+    <section class="section split-layout" aria-label="Open Non-Positions and Application Form">
+      <div style="display:grid;gap:0.9rem;">
+        <h2 style="margin:0;font-weight:900;">Open Requisitions (Already Filled Internally)</h2>
+
+        <article class="card">
+          <span class="badge badge-danger">Remote &middot; Unpaid Equity</span>
+          <h3 style="margin:0.55rem 0 0.25rem;font-weight:900;">Senior Vice President of Nothing</h3>
+          <p style="margin:0 0 0.85rem;color:var(--muted);font-size:0.9rem;">
+            15+ years experience delivering HTTP 204 outcomes. Must be comfortable leading 47 direct reports in circular Slack threads.
+          </p>
+          <button type="button" class="btn btn-secondary btn-sm role-pick" data-role="Senior Vice President of Nothing">Select Role</button>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-warn">Hybrid (5 Days In-Office)</span>
+          <h3 style="margin:0.55rem 0 0.25rem;font-weight:900;">Staff Non-Friday Reliability Engineer</h3>
+          <p style="margin:0 0 0.85rem;color:var(--muted);font-size:0.9rem;">
+            Own 99.999% uptime for telling webhooks it is Tuesday. On-call rotation 24/7 except Fridays. Bonus points for debugging IIS HTTP 500.35.
+          </p>
+          <button type="button" class="btn btn-secondary btn-sm role-pick" data-role="Staff Non-Friday Reliability Engineer">Select Role</button>
+        </article>
+
+        <article class="card">
+          <span class="badge badge-neutral">Entry Level (12 Yrs Exp Req)</span>
+          <h3 style="margin:0.55rem 0 0.25rem;font-weight:900;">Junior Thought Leader &amp; Synergy Intern</h3>
+          <p style="margin:0 0 0.85rem;color:var(--muted);font-size:0.9rem;">
+            Must possess PhD in Circle-Backing, 10 years of .NET 14 experience, and an unwavering passion for taking things offline.
+          </p>
+          <button type="button" class="btn btn-secondary btn-sm role-pick" data-role="Junior Thought Leader & Synergy Intern">Select Role</button>
+        </article>
+      </div>
+
+      <div class="card">
+        <h2 id="apply-heading" style="margin:0 0 0.35rem;font-weight:900;">Fast-Track Rejection Form</h2>
+        <p style="margin:0 0 1.2rem;color:var(--muted);font-size:0.9rem;">
+          Why wait 6 weeks to get ghosted when we can crush your spirit in 1.45 seconds?
+        </p>
+
+        <form id="career-form" aria-labelledby="apply-heading" novalidate>
+          <div class="field">
+            <label for="role-in">Target Position <span aria-hidden="true">*</span></label>
+            <input type="text" id="role-in" name="roleTitle" required value="Senior Vice President of Nothing" data-error="role-err">
+            <div id="role-err" class="error-msg"><span role="img" aria-label="Error">✕</span> Please specify the imaginary position.</div>
+          </div>
+
+          <div class="field">
+            <label for="app-name">Full Name <span aria-hidden="true">*</span></label>
+            <input type="text" id="app-name" name="applicantName" required autocomplete="name" placeholder="Jane Doe" data-error="name-err">
+            <div id="name-err" class="error-msg"><span role="img" aria-label="Error">✕</span> Enter your name so we can personalize your rejection.</div>
+          </div>
+
+          <div class="field">
+            <label for="app-email">Email Address <span aria-hidden="true">*</span></label>
+            <input type="email" id="app-email" name="applicantEmail" required autocomplete="email" autocorrect="off" autocapitalize="none" placeholder="you@example.com" data-error="email-err">
+            <div id="email-err" class="error-msg"><span role="img" aria-label="Error">✕</span> Enter a valid email (we will never email you).</div>
+          </div>
+
+          <div class="field">
+            <label for="app-acc">Greatest Corporate Accomplishment <span aria-hidden="true">*</span></label>
+            <span id="acc-hint" class="hint">We will reference this right before telling you no.</span>
+            <textarea id="app-acc" name="accomplishment" required aria-describedby="acc-hint" data-error="acc-err" placeholder="Turned a 2-sentence Slack message into a recurring 90-minute steering committee"></textarea>
+            <div id="acc-err" class="error-msg"><span role="img" aria-label="Error">✕</span> Tell us something impressive to disregard.</div>
+          </div>
+
+          <button type="submit" id="apply-btn" class="btn btn-primary" style="inline-size:100%;">Submit Application for Immediate Rejection</button>
+          <div id="apply-status" role="status" aria-live="polite" style="margin-block-start:0.85rem;"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="rej-dialog" class="corp-dialog" closedby="any" aria-labelledby="rej-title">
+    <div class="dialog-head">
+      <h2 id="rej-title">Application Update from CorporationSpeak</h2>
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary btn-sm">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <span class="badge badge-danger" id="rej-ref" style="margin-bottom:0.75rem;">Decision: Politely Rejected</span>
+      <pre id="rej-letter" role="region" aria-label="Rejection letter" tabindex="0" style="white-space:pre-wrap;font-family:'Archivo',sans-serif;font-size:0.94rem;background:var(--surface-2);color:var(--ink);border-color:var(--line);"></pre>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-rej">Copy Rejection for LinkedIn</button>
+      <form method="dialog">
+        <button type="submit" class="btn btn-dark btn-sm">Thank You for This Opportunity</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="corp-footer"></div>
+
+  <script src="/js/corp.js"></script>
+  <script>
+    (() => {
+      const form = document.getElementById("career-form");
+      const roleIn = document.getElementById("role-in");
+      const statusBox = document.getElementById("apply-status");
+      const btn = document.getElementById("apply-btn");
+      const dialog = document.getElementById("rej-dialog");
+      const letterEl = document.getElementById("rej-letter");
+      const refEl = document.getElementById("rej-ref");
+      const countEl = document.getElementById("dreams-count");
+
+      document.querySelectorAll(".role-pick").forEach((b) => {
+        b.addEventListener("click", () => {
+          roleIn.value = b.dataset.role;
+          document.getElementById("app-name").focus();
+        });
+      });
+
+      fetch("/api/careers/stats").then((r) => r.json()).then((d) => {
+        countEl.textContent = d.totalDreamsCrushed.toLocaleString();
+      }).catch(() => {});
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          const firstBad = form.querySelector(":invalid");
+          if (firstBad) firstBad.focus();
+          return;
+        }
+        btn.disabled = true;
+        statusBox.innerHTML = `<div class="callout mono">Aligning with Stakeholders &amp; carefully ignoring your qualifications (1.45s)...</div>`;
+        const fd = new FormData(form);
+        try {
+          const res = await fetch("/api/careers/apply", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              roleTitle: fd.get("roleTitle"),
+              applicantName: fd.get("applicantName"),
+              applicantEmail: fd.get("applicantEmail"),
+              accomplishment: fd.get("accomplishment")
+            })
+          });
+          const d = await res.json();
+          countEl.textContent = d.totalDreamsCrushed.toLocaleString();
+          refEl.textContent = `${d.referenceId} • Deliberated ${d.deliberationMs}ms`;
+          letterEl.textContent = d.rejectionLetter;
+          statusBox.innerHTML = "";
+          dialog.showModal();
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("btn-copy-rej").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(letterEl.textContent);
+          document.getElementById("btn-copy-rej").textContent = "Copied!";
+          setTimeout(() => { document.getElementById("btn-copy-rej").textContent = "Copy Rejection for LinkedIn"; }, 1800);
+        } catch {}
+      });
+    })();
+  </script>
+</body>
+</html>

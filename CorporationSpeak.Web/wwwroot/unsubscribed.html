@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CorporationSpeak FaaS Offboarding Portal — Policy §4.2: Unsubscribes are processed exclusively on Fridays.">
+  <title>Offboarding &amp; Unsubscribe Portal | Friday as a Service</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/corp.css">
+</head>
+<body>
+  <div id="corp-header"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">CorporationSpeak Governance Policy &sect;4.2 &middot; Offboarding Gate</p>
+      <h1>Want to <em>unsubscribe</em>?</h1>
+      <p class="hero-sub">
+        We value your autonomy and zero-friction offboarding experience — provided it occurs on a Friday.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="card" style="max-inline-size:740px;">
+        <div id="unsub-state-box" role="status" aria-live="polite">
+          <p class="mono" style="color:var(--muted);">Consulting Legal &amp; Calendar Operations...</p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-block-start:1.25rem;">
+          <button type="button" class="btn btn-primary" id="btn-retry-unsub">Re-Submit Unsubscribe Request</button>
+          <a class="btn btn-secondary" href="/faas">Return to FaaS Console</a>
+        </div>
+
+        <details style="margin-block-start:1.75rem;border-block-start:1px solid var(--line);padding-block-start:1rem;">
+          <summary style="cursor:pointer;font-weight:700;font-size:0.86rem;color:var(--muted);">
+            Compliance Disclosure: Emergency Immediate Offboarding (If you are testing with a real Discord/Slack channel)
+          </summary>
+          <p style="margin:0.65rem 0;font-size:0.86rem;color:var(--muted);">
+            The joke is hilarious, but we also never want to trap a real webhook you actually need silenced right now. Invoke the Emergency Legal Override below to stop deliveries immediately regardless of day of week.
+          </p>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-force-kill">
+            Invoke Emergency Legal Override (Stop Immediately)
+          </button>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div id="corp-footer"></div>
+
+  <script src="/js/corp.js"></script>
+  <script>
+    (() => {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const token = parts[parts.length - 1] || "";
+      const box = document.getElementById("unsub-state-box");
+
+      async function submitUnsub(force = false) {
+        if (!token) {
+          box.innerHTML = `<div class="callout callout-danger">Missing unsubscribe token.</div>`;
+          return;
+        }
+        try {
+          const url = `/api/faas/unsubscribe/${encodeURIComponent(token)}${force ? "?force=true" : ""}`;
+          const res = await fetch(url, { method: "POST" });
+          const d = await res.json();
+
+          if (res.status === 202) {
+            box.innerHTML = `
+              <span class="badge badge-warn">HTTP 202 Accepted &middot; Queued Until Friday</span>
+              <h2 style="margin:0.65rem 0 0.45rem;font-weight:900;">Unsubscribes Only Happen on Friday.</h2>
+              <p style="margin:0 0 0.75rem;font-size:1rem;">${CorpUI.escapeHtml(d.message)}</p>
+              <div class="card-subtle mono" style="font-size:0.82rem;">
+                Ticket: ${CorpUI.escapeHtml(d.ticketId)}<br>
+                Current Day: ${CorpUI.escapeHtml(d.dayOfWeek)}<br>
+                Next Eligible Offboarding Window: ~${CorpUI.escapeHtml(d.hoursUntilFriday)} hours (Friday 00:00)<br>
+                Status: NON-FRIDAY SPAM CONTINUING UNINTERRUPTED
+              </div>`;
+          } else if (res.ok) {
+            box.innerHTML = `
+              <span class="badge badge-ok">Offboarding Complete</span>
+              <h2 style="margin:0.65rem 0 0.45rem;font-weight:900;">Webhook Unsubscribed.</h2>
+              <p style="margin:0;">${CorpUI.escapeHtml(d.message)}</p>`;
+          } else {
+            box.innerHTML = `<div class="callout callout-danger"><strong>Error:</strong> ${CorpUI.escapeHtml(d.message || "Token not found.")}</div>`;
+          }
+        } catch (err) {
+          box.innerHTML = `<div class="callout callout-danger">Request failed: ${CorpUI.escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById("btn-retry-unsub").addEventListener("click", () => submitUnsub(false));
+      document.getElementById("btn-force-kill").addEventListener("click", () => submitUnsub(true));
+      submitUnsub(false);
+    })();
+  </script>
+</body>
+</html>
