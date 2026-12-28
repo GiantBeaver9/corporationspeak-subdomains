@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Company-Wide Broadcast</title>
+  <meta name="description" content="Translate a grim corporate reality into 500 words of weaponized HR-speak and deploy it to the entire company." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">BROADCAST ENGINE</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/email">✉ Email</a>
+    </div>
+  </header>
+
+  <main class="email-main uncode-main">
+    <section class="email-hero">
+      <h1>Say nothing true, to everyone,<br />at maximum importance.</h1>
+      <p class="email-sub">Pick the grim reality. We'll bury it under 500 words of synergy and deploy it company-wide.</p>
+    </section>
+
+    <div class="email-card bc-card">
+      <div class="bc-field">
+        <span class="bc-field-label">To</span>
+        <div class="bc-pills">
+          <span class="bc-pill bc-pill-locked" title="You cannot remove this recipient.">All_Company_Global_List_DO_NOT_USE <span class="bc-x">×</span></span>
+        </div>
+      </div>
+      <div class="bc-field">
+        <span class="bc-field-label">Cc</span>
+        <div class="bc-pills" id="cc-pills"><span class="bc-cc-empty" id="cc-empty">—</span></div>
+      </div>
+
+      <label class="email-label" for="title">My bullshit job is…</label>
+      <select id="title"></select>
+
+      <label class="email-label" for="reason">I need to endlessly annoy the company about…</label>
+      <select id="reason"></select>
+
+      <label class="bc-importance">
+        <input type="checkbox" id="importance" checked />
+        <span>Mark as High Importance ❗</span>
+      </label>
+
+      <button id="generate-btn" class="btn primary email-translate">Deploy Synergistic Broadcast&nbsp;📣</button>
+      <p class="error" id="bc-error" role="alert"></p>
+    </div>
+
+    <article class="email-output" id="output" hidden>
+      <div class="email-chrome"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <div class="email-paper" id="bc-paper"></div>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Re-broadcast</button>
+      </div>
+    </article>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/broadcast.js?v=2"></script>
+</body>
+</html>

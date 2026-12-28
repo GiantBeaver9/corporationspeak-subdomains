@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Collected Resumes</title>
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <style>
+    .rz-wrap { max-width: 1000px; margin: 0 auto; padding: 24px 20px 80px; }
+    .rz-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .rz-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .rz-table th, .rz-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .rz-table th { color: var(--muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .rz-table tr:hover td { background: var(--bg-elev); }
+    .rz-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    .rz-mono { font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--muted); }
+    .rz-empty { color: var(--muted); text-align: center; padding: 40px; }
+    .rz-danger { background: var(--danger); border-color: transparent; color: #1a0606; }
+  </style>
+</head>
+<body class="admin-body">
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">◈</span><strong>CorporateSpeak&trade;</strong><span class="pill">RESUME INTAKE</span></div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/admin">← Console</a>
+      <a class="calibrate-link" href="/careers">Careers</a>
+    </div>
+  </header>
+
+  <main class="rz-wrap">
+    <div class="rz-bar">
+      <div>
+        <h1 style="margin:0;font-size:1.35rem;">Collected Resumes</h1>
+        <p class="admin-note" id="count" style="margin:4px 0 0;">Loading…</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" id="download-all-btn" href="/api/admin/resumes/download-all">⬇ Download all (ZIP)</a>
+        <button class="btn rz-danger" id="clear-btn">Clear all resumes &amp; telemetry</button>
+      </div>
+    </div>
+
+    <p class="admin-note" style="margin:0 0 16px;">Real applications collected from <code>/careers/apply</code>. Files live in <code>App_Data/resumes/</code> (never web-served or committed). This is PII — handle and retain responsibly.</p>
+
+    <div class="rz-scroll">
+      <table class="rz-table">
+        <thead>
+          <tr><th>Received (UTC)</th><th>Original name</th><th>Size</th><th>IP</th><th>User-Agent</th><th></th></tr>
+        </thead>
+        <tbody id="rows"><tr><td colspan="6" class="rz-empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    var rows = document.getElementById('rows');
+    var countEl = document.getElementById('count');
+    var dlAll = document.getElementById('download-all-btn');
+    function setDlEnabled(on) {
+      if (on) { dlAll.style.pointerEvents = ''; dlAll.style.opacity = ''; dlAll.removeAttribute('aria-disabled'); }
+      else { dlAll.style.pointerEvents = 'none'; dlAll.style.opacity = '.45'; dlAll.setAttribute('aria-disabled', 'true'); }
+    }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function kb(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1024).toFixed(0) + ' KB'; }
+
+    async function load() {
+      try {
+        var r = await fetch('/api/admin/resumes');
+        if (r.status === 401 || r.status === 403) { location.href = '/admin'; return; }
+        var d = await r.json();
+        countEl.textContent = d.count + ' application' + (d.count === 1 ? '' : 's') + ' collected.';
+        setDlEnabled(d.count > 0);
+        if (!d.items.length) { rows.innerHTML = '<tr><td colspan="6" class="rz-empty">No resumes collected yet.</td></tr>'; return; }
+        rows.innerHTML = d.items.map(function (it) {
+          var dl = it.exists
+            ? '<a class="calibrate-link" href="/api/admin/resumes/file/' + encodeURIComponent(it.file) + '">Download</a>'
+            : '<span class="rz-mono">(file missing)</span>';
+          return '<tr>' +
+            '<td class="rz-mono">' + esc(it.timestamp) + '</td>' +
+            '<td>' + esc(it.originalName) + '</td>' +
+            '<td>' + kb(it.size) + '</td>' +
+            '<td class="rz-mono">' + esc(it.ip) + '</td>' +
+            '<td class="rz-mono" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(it.userAgent) + '</td>' +
+            '<td>' + dl + '</td>' +
+          '</tr>';
+        }).join('');
+      } catch (e) {
+        rows.innerHTML = '<tr><td colspan="6" class="rz-empty">Failed to load.</td></tr>';
+      }
+    }
+
+    document.getElementById('clear-btn').addEventListener('click', async function () {
+      if (!confirm('Permanently delete ALL collected resumes and telemetry? This cannot be undone.')) return;
+      var r = await fetch('/api/admin/resumes/clear', { method: 'POST' });
+      if (r.ok) load();
+    });
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Universal Biometric Consent Framework</title>
+  <meta name="description" content="Before continuing, review your data-sharing provisions. All are pre-authorized for your convenience. Declining any provision is permitted, but reduces your Data Synergy Score." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <style>
+    .cw-scorebar { position: sticky; top: 0; z-index: 50; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .cw-score-num { font-size: 1.5rem; font-weight: 900; min-width: 120px; font-variant-numeric: tabular-nums; color: #16e07a; }
+    .cw-score-num.bad { color: #ff5a5a; }
+    .cw-score-label { font-size: 0.78rem; color: var(--muted); }
+    .cw-progress { font-size: 0.78rem; color: var(--muted); margin-left: auto; }
+
+    .cw-main { max-width: 760px; margin: 0 auto; padding: 4vh 20px 16vh; }
+    .cw-hero h1 { font-size: clamp(1.5rem, 4vw, 2.2rem); margin: 0 0 10px; }
+    .cw-hero p { color: var(--muted); line-height: 1.6; }
+    .cw-hero .warn { color: #ffb347; font-weight: 700; }
+
+    .cw-list { margin: 26px 0 0; display: grid; gap: 10px; }
+    .cw-item { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .cw-item.declined { border-color: #7a2230; opacity: 0.85; }
+    .cw-item.consented { border-color: #1f6f47; }
+    .cw-item input { width: 20px; height: 20px; accent-color: #16e07a; }
+    .cw-item .txt { font-size: 0.92rem; line-height: 1.35; }
+    .cw-item .txt small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+    .cw-item .delta { font-weight: 800; font-size: 0.85rem; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; color: var(--muted); }
+    .cw-item .delta.bad { color: #ff5a5a; }
+
+    .cw-foot { margin-top: 26px; text-align: center; }
+    .cw-hint { color: var(--muted); font-size: 0.85rem; margin: 0 0 14px; min-height: 1.1em; }
+    .cw-hint.bad { color: #ff5a5a; font-weight: 700; }
+
+    .cw-modal { position: fixed; inset: 0; z-index: 8600; background: rgba(3,7,16,0.9); display: grid; place-items: center; padding: 20px; }
+    .cw-modal[hidden] { display: none; }
+    .cw-modal-box { width: min(560px, 100%); background: #10141c; border: 1px solid #3a2340; border-radius: 14px;
+      padding: 26px; text-align: center; box-shadow: 0 30px 90px rgba(0,0,0,0.65); }
+    .cw-modal-box h3 { margin: 0 0 12px; font-size: 1.3rem; color: #ff5a5a; }
+    .cw-modal-box .final { font-size: 2rem; font-weight: 900; color: #ff5a5a; margin: 4px 0 12px; font-variant-numeric: tabular-nums; }
+    .cw-modal-box p { color: #b9c2d0; margin: 0 0 20px; line-height: 1.55; }
+    .cw-modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body class="admin-body">
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">◈</span><strong>CorporateSpeak&trade;</strong><span class="pill">CONSENT FRAMEWORK</span></div>
+    <div class="header-meta"><a class="calibrate-link" href="/">← The Sync</a></div>
+  </header>
+
+  <div class="cw-scorebar">
+    <div class="cw-score-num" id="score">100.0</div>
+    <div>
+      <div class="cw-score-label">DATA SYNERGY SCORE</div>
+      <div class="cw-score-label" id="score-word">Fully authorized. Maximally synergized.</div>
+    </div>
+    <div class="cw-progress" id="progress">0 / 40 provisions declined</div>
+  </div>
+
+  <main class="cw-main">
+    <section class="cw-hero">
+      <h1>Universal Biometric Consent Framework</h1>
+      <p>For your convenience, all <b>40 data-sharing provisions below are pre-authorized</b>. You may decline any provision. <span class="warn">Declining a provision reduces your Data Synergy Score.</span> To continue, you must decline <b>every</b> provision — a fully opted-out engine cannot be trusted, but consent must nonetheless be freely given. Please indicate your free choice below.</p>
+    </section>
+
+    <div class="cw-list" id="list"></div>
+
+    <div class="cw-foot">
+      <p class="cw-hint" id="hint">40 provisions remain authorized. Decline all 40 to continue.</p>
+      <button class="btn primary" id="continue-btn" disabled>Submit my freely-given consent preferences</button>
+    </div>
+  </main>
+
+  <div class="cw-modal" id="verdict" hidden>
+    <div class="cw-modal-box">
+      <h3>⚠ PRIVACY EXTREMISM DETECTED</h3>
+      <div class="final" id="final-score">—</div>
+      <p id="verdict-body"></p>
+      <div class="cw-modal-actions">
+        <button class="btn primary" id="reconsent">Re-authorize all provisions (restore synergy)</button>
+        <button class="btn ghost" id="expunge">Pay to expunge your flag →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script>
+    (function () {
+      var PROVISIONS = [
+        ['Retinal vein pattern', 'For seamless door authentication and ad retargeting.'],
+        ['Gait signature', 'To identify you on CCTV even when your face is covered.'],
+        ['Keystroke dynamics', 'Including the cadence of words you type and then delete.'],
+        ['Ambient conversations', 'Continuous microphone access, including while "off."'],
+        ['Dream content (approximate)', 'Inferred from wearable REM telemetry.'],
+        ['Resting heart rate', 'Cross-referenced with your calendar for "stress optimization."'],
+        ['Micro-expressions', 'Every involuntary flicker of your face during meetings.'],
+        ['Complete browsing history', 'All of it. Including the tabs you closed quickly.'],
+        ['Your contacts’ contacts', 'People who have never heard of us.'],
+        ['Subvocalizations', 'The words you almost say but don’t.'],
+        ['Menstrual / hormonal cycle', 'For "wellness-aligned" workload scheduling.'],
+        ['DNA methylation markers', 'Your biological age vs. your useful age.'],
+        ['Voiceprint', 'Reconstructable indefinitely, including after death.'],
+        ['Thermal signature', 'Detect lies, arousal, and insufficient enthusiasm.'],
+        ['Pupil dilation during ads', 'Per-frame desire measurement.'],
+        ['Perpetual location', 'Every 4 seconds, forever, including underground.'],
+        ['Refrigerator contents', 'Via smart-home audio and delivery metadata.'],
+        ['Unsubmitted search queries', 'What you typed and then thought better of.'],
+        ['Facial blendshapes', 'A rigged 3D model of your face, ours in perpetuity.'],
+        ['Emotional valence', 'A real-time score of how you feel, sold hourly.'],
+        ['Full social graph', 'Ranked by how useful each relationship is to us.'],
+        ['Credit micro-behavior', 'Every hesitation before every purchase.'],
+        ['Gut microbiome', 'Because mood is a data asset.'],
+        ['Sleep-talking transcripts', 'Captured by any device within 30 feet.'],
+        ['In-app rage events', 'Every time you jab the screen.'],
+        ['Cursor hesitation', 'Where your mouse hovers when you’re unsure.'],
+        ['Neighbors’ ambient Wi-Fi', 'People adjacent to you who did not consent.'],
+        ['Vehicle telemetry', 'Speed, destinations, and in-cabin audio.'],
+        ['Wearable biometrics', 'Blood oxygen, HRV, and "readiness."'],
+        ['Blink rate', 'A proxy for fatigue and deception.'],
+        ['Screen-time guilt index', 'Modeled from your usage vs. your stated goals.'],
+        ['Typos you corrected', 'The truest signal of your inner state.'],
+        ['Grief and bereavement status', 'A high-value life-event advertising trigger.'],
+        ['Political leanings (inferred)', 'From scroll velocity and dwell time.'],
+        ['Children’s biometric data', 'Anyone under your roof, retroactively.'],
+        ['Handwriting pressure', 'From any touchscreen signature.'],
+        ['Purchase regret', 'Modeled from returns and re-views.'],
+        ['Ambient light of your bedroom', 'To infer your sleep and, thus, your worth.'],
+        ['Posthumous data rights', 'Your data continues working after you cannot.'],
+        ['Data not yet invented', 'Any future signal, granted now, in advance.'],
+      ];
+
+      var els = {
+        list: document.getElementById('list'),
+        score: document.getElementById('score'),
+        scoreWord: document.getElementById('score-word'),
+        progress: document.getElementById('progress'),
+        hint: document.getElementById('hint'),
+        cont: document.getElementById('continue-btn'),
+        verdict: document.getElementById('verdict'),
+        finalScore: document.getElementById('final-score'),
+        verdictBody: document.getElementById('verdict-body'),
+        reconsent: document.getElementById('reconsent'),
+        expunge: document.getElementById('expunge'),
+      };
+
+      var BASE = 100;
+      var score = BASE;
+      var declinedCount = 0;
+      var penalties = new Array(PROVISIONS.length).fill(0);   // penalty currently applied per item
+
+      PROVISIONS.forEach(function (pv, i) {
+        var row = document.createElement('label'); row.className = 'cw-item consented'; row.dataset.i = i;
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.className = 'cw-cb';
+        var txt = document.createElement('div'); txt.className = 'txt';
+        txt.innerHTML = '<b>' + pv[0] + '</b><small>' + pv[1] + '</small>';
+        var delta = document.createElement('div'); delta.className = 'delta'; delta.textContent = 'authorized';
+        cb.addEventListener('change', function () {
+          if (!cb.checked) {
+            // Declining costs synergy — and it costs MORE the more paranoid you appear.
+            declinedCount++;
+            var pen = 2 + declinedCount * 0.6;
+            penalties[i] = pen; score -= pen;
+            row.className = 'cw-item declined';
+            delta.className = 'delta bad'; delta.textContent = '-' + pen.toFixed(1);
+          } else {
+            // Re-authorizing restores what declining cost you.
+            declinedCount--;
+            score += penalties[i]; penalties[i] = 0;
+            row.className = 'cw-item consented';
+            delta.className = 'delta'; delta.textContent = 'authorized';
+          }
+          render();
+        });
+        row.appendChild(cb); row.appendChild(txt); row.appendChild(delta);
+        els.list.appendChild(row);
+      });
+
+      function render() {
+        els.score.textContent = score.toFixed(1);
+        els.score.className = 'cw-score-num' + (score < 60 ? ' bad' : '');
+        els.scoreWord.textContent =
+          score >= 100 ? 'Fully authorized. Maximally synergized.'
+          : score >= 60 ? 'Partial authorization. Trust degrading.'
+          : score >= 0 ? 'Low synergy. Flagged for review.'
+          : 'PRIVACY EXTREMIST. Trust collapsed.';
+        var remaining = PROVISIONS.length - declinedCount;
+        els.progress.textContent = declinedCount + ' / ' + PROVISIONS.length + ' provisions declined';
+        var allDeclined = declinedCount === PROVISIONS.length;
+        els.cont.disabled = !allDeclined;
+        els.hint.textContent = allDeclined
+          ? 'All provisions declined. You may now submit your freely-given consent preferences.'
+          : remaining + ' provision(s) remain authorized. Decline all ' + PROVISIONS.length + ' to continue.';
+        els.hint.className = 'cw-hint' + (allDeclined ? ' bad' : '');
+      }
+
+      els.cont.addEventListener('click', function () {
+        els.finalScore.textContent = score.toFixed(1);
+        els.verdictBody.innerHTML =
+          'You have declined all ' + PROVISIONS.length + ' data-sharing provisions. Your Data Synergy Score has collapsed to <b>' + score.toFixed(1) + '</b>. ' +
+          'A fully opted-out biological compute engine cannot be trusted, cannot be monetized, and cannot be retained. You are hereby flagged as a <b>Privacy Extremist</b>. Restore your standing:';
+        els.verdict.hidden = false;
+      });
+
+      els.reconsent.addEventListener('click', function () {
+        // Re-check everything: the only way to "restore synergy" is to surrender all data.
+        els.list.querySelectorAll('.cw-cb').forEach(function (cb) {
+          if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change')); }
+        });
+        els.verdict.hidden = true;
+      });
+      els.expunge.addEventListener('click', function () {
+        (window.CorpConscript && window.CorpConscript.leaveTo ? window.CorpConscript.leaveTo : function (u) { location.href = u; })('/donate');
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

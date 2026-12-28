@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Friday as a Service (FaaS): Alerts your webhook once on Friday, spams you that it is NOT Friday the other 6 days, and only processes unsubscribes on Friday.">
+  <title>Friday as a Service (FaaS) | CorporationSpeak</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/corp.css">
+</head>
+<body>
+  <div id="corp-header"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">faas.corporationspeak.com &middot; Mission-Critical Calendar Harassment</p>
+      <h1>Friday as a <em>Service</em>.</h1>
+      <p class="hero-sub">
+        Register a webhook. When it is Friday in your timezone, we alert you <strong>exactly one time</strong> (<code>"it's friday."</code>) and go silent.
+        Every other second of the week, we relentlessly spam your endpoint to confirm it is <strong>still not Friday</strong>.
+        Need to unsubscribe? Per Policy &sect;4.2, <strong>unsubscribes are only processed on Friday.</strong>
+      </p>
+    </section>
+
+    <!-- Live Friday Verdict Banner -->
+    <section class="section" aria-labelledby="verdict-heading">
+      <div class="card" id="friday-verdict-card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+          <div>
+            <span class="badge badge-danger" id="verdict-badge">Checking Calendar</span>
+            <h2 id="verdict-heading" style="margin:0.5rem 0 0.2rem;font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:900;letter-spacing:-0.03em;">
+              Evaluating Friday status...
+            </h2>
+            <p class="mono" id="verdict-meta" style="margin:0;color:var(--muted);font-size:0.86rem;">
+              Syncing with Temporal IANA timezone engine...
+            </p>
+          </div>
+          <div style="text-align:end;">
+            <span class="stat-label">Countdown to Next Friday (00:00)</span>
+            <strong class="stat-value mono is-red" id="friday-countdown">--d --h --m --s</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section split-layout" aria-label="Webhook Registration and Live Sandbox">
+      <!-- Left: Registration Form -->
+      <div class="card">
+        <h2 id="reg-form-title" style="margin:0 0 0.35rem;font-weight:900;">Register a Victim Webhook</h2>
+        <p style="margin:0 0 1.25rem;color:var(--muted);font-size:0.9rem;">
+          Use your own Discord, Slack, or JSON webhook URL — or spin up an <strong>Instant Built-In Test Inbox</strong> to watch the spam live in this browser.
+        </p>
+
+        <form id="faas-form" aria-labelledby="reg-form-title" novalidate>
+          <fieldset>
+            <legend>Target Mode</legend>
+            <div class="radio-stack">
+              <div class="radio-option">
+                <input type="radio" id="mode-inbox" name="targetMode" value="inbox" checked>
+                <label for="mode-inbox">
+                  Instant Built-In Test Inbox (Recommended Demo)
+                  <small>Zero setup. Fires every 5–15 seconds into the live feed on the right so you can also test Friday-only unsubscribing.</small>
+                </label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" id="mode-external" name="targetMode" value="external">
+                <label for="mode-external">
+                  External Webhook URL (Discord, Slack, or JSON)
+                  <small>Real HTTP POST dispatches with SSRF protection and automatic failure circuit breaker.</small>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="field" id="url-field-wrap" hidden>
+            <label for="webhook-url">Webhook Endpoint URL <span aria-hidden="true">*</span></label>
+            <span id="url-hint" class="hint">Supports Discord, Slack, webhook.site, or any public HTTPS/HTTP endpoint.</span>
+            <input
+              type="url"
+              id="webhook-url"
+              name="url"
+              placeholder="https://discord.com/api/webhooks/..."
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="url-hint"
+              data-error="url-error"
+            >
+            <div id="url-error" class="error-msg">
+              <span role="img" aria-label="Error">✕</span> Enter a valid public http:// or https:// webhook URL.
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tz-select">Target IANA Timezone</label>
+            <span id="tz-hint" class="hint">Determines exact Friday 00:00:00 transition and Friday-only unsubscribe eligibility.</span>
+            <select id="tz-select" name="timeZoneId" aria-describedby="tz-hint">
+              <option value="America/Los_Angeles">America/Los_Angeles (Pacific)</option>
+              <option value="America/Denver">America/Denver (Mountain)</option>
+              <option value="America/Chicago">America/Chicago (Central)</option>
+              <option value="America/New_York">America/New_York (Eastern)</option>
+              <option value="UTC">UTC (Coordinated Universal Time)</option>
+              <option value="Europe/London">Europe/London</option>
+              <option value="Europe/Berlin">Europe/Berlin</option>
+              <option value="Asia/Tokyo">Asia/Tokyo</option>
+              <option value="Australia/Sydney">Australia/Sydney</option>
+            </select>
+          </div>
+
+          <fieldset>
+            <legend>Non-Friday Aggression Tier</legend>
+            <div class="radio-stack">
+              <div class="radio-option">
+                <input type="radio" id="tier-5" name="intervalSeconds" value="5" checked>
+                <label for="tier-5">
+                  Urgent Synergy (Every 5s in Test Inbox / 15s External)
+                  <small>Maximum psychological friction. Unreasonable by design.</small>
+                </label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" id="tier-15" name="intervalSeconds" value="15">
+                <label for="tier-15">
+                  Per My Last Email (Every 15 seconds)
+                  <small>Passive-aggressive follow-up cadence.</small>
+                </label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" id="tier-60" name="intervalSeconds" value="60">
+                <label for="tier-60">
+                  Circling Back Pro (Every 60 seconds)
+                  <small>Steady executive reminder that it is not Friday.</small>
+                </label>
+              </div>
+              <div class="radio-option">
+                <input type="radio" id="tier-300" name="intervalSeconds" value="300">
+                <label for="tier-300">
+                  Standard Alignment (Every 5 minutes)
+                  <small>For teams who only need mild calendar despair.</small>
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="grid-2" style="gap:0.85rem;">
+            <div class="field">
+              <label for="persona-select">Corporate Persona</label>
+              <select id="persona-select" name="persona">
+                <option value="passive-aggressive">Passive-Aggressive VP</option>
+                <option value="overcaffeinated-pm">Over-Caffeinated PM</option>
+                <option value="mckinsey">Management Consultant</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="format-select">Payload Format</label>
+              <select id="format-select" name="format">
+                <option value="">Auto-detect (JSON / Discord / Slack)</option>
+                <option value="json">Raw Enterprise JSON</option>
+                <option value="discord">Discord Webhook</option>
+                <option value="slack">Slack Incoming Webhook</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="faas-submit-btn" class="btn btn-primary" style="inline-size:100%;">
+            Activate Non-Friday Spam Engine
+          </button>
+
+          <div id="faas-form-status" role="status" aria-live="polite" style="margin-block-start:0.9rem;"></div>
+        </form>
+      </div>
+
+      <!-- Right: Live Inbox Receiver & Controls -->
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;margin-block-end:0.85rem;">
+          <div>
+            <h2 style="margin:0;font-weight:900;">Live Webhook Receiver</h2>
+            <p class="mono" id="active-sub-meta" style="margin:0.2rem 0 0;font-size:0.78rem;color:var(--muted);">
+              No active inbox selected yet — register one on the left.
+            </p>
+          </div>
+          <span class="badge badge-neutral" id="inbox-status-badge">Idle</span>
+        </div>
+
+        <div id="sub-controls" hidden style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-block-end:1rem;">
+          <button type="button" class="btn btn-dark btn-sm" id="btn-ping-nonfri">Fire Non-Friday Spam Now</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-friday">Simulate Friday (1x Alert)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-try-unsub">Try to Unsubscribe</button>
+          <a class="btn btn-secondary btn-sm" id="link-unsub-page" href="#">Open Unsub Page</a>
+        </div>
+
+        <div id="unsub-result-banner" role="status" aria-live="polite" style="margin-block-end:0.9rem;"></div>
+
+        <div id="live-inbox-feed" style="display:grid;gap:0.75rem;max-block-size:520px;overflow:auto;">
+          <div class="card-subtle">
+            <p class="mono" style="margin:0;color:var(--muted);font-size:0.84rem;">
+              Waiting for incoming non-Friday webhooks... Click <strong>Activate Non-Friday Spam Engine</strong> on the left to watch real payloads stream in every 5 seconds.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Recent Dispatches Table (Responsive Table per Modern Web Guidance) -->
+    <section class="section" aria-labelledby="telemetry-heading">
+      <div class="section-head">
+        <h2 id="telemetry-heading">Global Dispatch Telemetry</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-telemetry">Refresh Log</button>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="deliveries-caption" class="table-wrapper">
+        <table class="data-table">
+          <caption id="deliveries-caption">Recent FaaS webhook dispatches across all subscribers</caption>
+          <thead>
+            <tr>
+              <th>Dispatch ID</th>
+              <th>Timestamp (UTC)</th>
+              <th>Verdict</th>
+              <th>HTTP Status</th>
+              <th>Latency</th>
+              <th>Payload Preview</th>
+            </tr>
+          </thead>
+          <tbody id="deliveries-tbody">
+            <tr><td colspan="6" class="mono" style="color:var(--muted);">Loading dispatch log...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="corp-footer"></div>
+
+  <script src="/js/corp.js"></script>
+  <script>
+    (() => {
+      const tzSelect = document.getElementById("tz-select");
+      const modeInbox = document.getElementById("mode-inbox");
+      const modeExternal = document.getElementById("mode-external");
+      const urlWrap = document.getElementById("url-field-wrap");
+      const urlInput = document.getElementById("webhook-url");
+      const form = document.getElementById("faas-form");
+      const formStatus = document.getElementById("faas-form-status");
+      const feed = document.getElementById("live-inbox-feed");
+      const subControls = document.getElementById("sub-controls");
+      const unsubBanner = document.getElementById("unsub-result-banner");
+      const inboxBadge = document.getElementById("inbox-status-badge");
+      const activeSubMeta = document.getElementById("active-sub-meta");
+
+      let currentSub = null;
+      let pollTimer = null;
+
+      // Auto-select browser's IANA timezone if available
+      try {
+        const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if (detected) {
+          const exists = [...tzSelect.options].some((o) => o.value === detected);
+          if (!exists) {
+            const opt = new Option(`${detected} (Detected)`, detected, true, true);
+            tzSelect.prepend(opt);
+          } else {
+            tzSelect.value = detected;
+          }
+        }
+      } catch {}
+
+      function syncModeFields() {
+        const isExt = modeExternal.checked;
+        urlWrap.hidden = !isExt;
+        urlInput.required = isExt;
+      }
+      modeInbox.addEventListener("change", syncModeFields);
+      modeExternal.addEventListener("change", syncModeFields);
+      syncModeFields();
+
+      // Modern Web Guidance: Temporal.ZonedDateTime with conditional polyfill fallback
+      async function initTemporalCountdown() {
+        if (typeof Temporal === "undefined") {
+          try {
+            const mod = await import("https://esm.sh/temporal-polyfill@0.3.0");
+            globalThis.Temporal = mod.Temporal;
+          } catch {}
+        }
+        renderClock();
+        setInterval(renderClock, 1000);
+      }
+
+      function renderClock() {
+        const tz = tzSelect.value || "America/Los_Angeles";
+        const badge = document.getElementById("verdict-badge");
+        const heading = document.getElementById("verdict-heading");
+        const meta = document.getElementById("verdict-meta");
+        const countdown = document.getElementById("friday-countdown");
+
+        if (typeof Temporal !== "undefined" && Temporal.Now) {
+          try {
+            const now = Temporal.Now.zonedDateTimeISO(tz);
+            const isFri = now.dayOfWeek === 5; // ISO: 1=Mon..5=Fri..7=Sun
+            const dayName = now.toLocaleString("en-US", { weekday: "long" });
+            const clockStr = now.toLocaleString("en-US", {
+              weekday: "short", month: "short", day: "numeric",
+              hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short"
+            });
+
+            if (isFri) {
+              badge.className = "badge badge-ok";
+              badge.textContent = "IT IS FRIDAY (1x ALERT MODE)";
+              heading.textContent = "Yes. It is Friday. Radio silence engaged.";
+              countdown.textContent = "0d 00h 00m 00s";
+              countdown.className = "stat-value mono is-green";
+            } else {
+              badge.className = "badge badge-danger";
+              badge.textContent = "NOT FRIDAY (SPAM ACTIVE)";
+              heading.textContent = `No. It is ${dayName}. Keep spamming.`;
+              const daysAhead = (5 - now.dayOfWeek + 7) % 7 || 7;
+              const nextFriDate = now.toPlainDate().add({ days: daysAhead });
+              const nextFri = Temporal.ZonedDateTime.from(
+                `${nextFriDate.toString()}T00:00:00[${tz}]`,
+                { disambiguation: "compatible" }
+              );
+              const diffSec = Math.max(0, Math.floor((nextFri.epochMilliseconds - now.epochMilliseconds) / 1000));
+              const d = Math.floor(diffSec / 86400);
+              const h = String(Math.floor((diffSec % 86400) / 3600)).padStart(2, "0");
+              const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+              const s = String(diffSec % 60).padStart(2, "0");
+              countdown.textContent = `${d}d ${h}h ${m}m ${s}s`;
+              countdown.className = "stat-value mono is-red";
+            }
+            meta.textContent = `${clockStr} • IANA: ${tz}`;
+            return;
+          } catch {}
+        }
+
+        // Fallback via server status API
+        fetch(`/api/faas/status?tz=${encodeURIComponent(tz)}`)
+          .then((r) => r.json())
+          .then((s) => {
+            badge.className = s.isFriday ? "badge badge-ok" : "badge badge-danger";
+            badge.textContent = s.isFriday ? "IT IS FRIDAY" : "NOT FRIDAY (SPAM ACTIVE)";
+            heading.textContent = s.isFriday ? "Yes. It is Friday." : `No. It is ${s.dayOfWeek}.`;
+            countdown.textContent = `${s.hoursUntilFriday}h`;
+            meta.textContent = `IANA: ${s.timeZone}`;
+          })
+          .catch(() => {});
+      }
+
+      tzSelect.addEventListener("change", renderClock);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          const firstInvalid = form.querySelector(":invalid");
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        const btn = document.getElementById("faas-submit-btn");
+        btn.disabled = true;
+        formStatus.innerHTML = `<div class="callout">Registering webhook with Middle Management...</div>`;
+
+        const fd = new FormData(form);
+        const payload = {
+          useBuiltInInbox: fd.get("targetMode") === "inbox",
+          url: fd.get("url") || null,
+          timeZoneId: fd.get("timeZoneId"),
+          intervalSeconds: Number(fd.get("intervalSeconds") || 15),
+          persona: fd.get("persona"),
+          format: fd.get("format") || null
+        };
+
+        try {
+          const res = await fetch("/api/faas/subscriptions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            formStatus.innerHTML = `<div class="callout callout-danger"><strong>Registration Rejected:</strong> ${CorpUI.escapeHtml(data.error || "Unknown error")}</div>`;
+            return;
+          }
+
+          currentSub = data;
+          localStorage.setItem("cs_last_faas_sub", JSON.stringify(data));
+          formStatus.innerHTML = `
+            <div class="callout callout-ok">
+              <strong>Webhook Active!</strong> First dispatch already fired.
+              <div class="mono" style="margin-block-start:0.4rem;font-size:0.78rem;">
+                Unsubscribe Link (Fridays Only): <a href="${CorpUI.escapeHtml(data.unsubscribeUrl)}">${CorpUI.escapeHtml(data.unsubscribeUrl)}</a>
+              </div>
+            </div>`;
+          activateSubscriptionView(data);
+          loadTelemetry();
+        } catch (err) {
+          formStatus.innerHTML = `<div class="callout callout-danger">Network error: ${CorpUI.escapeHtml(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      function activateSubscriptionView(sub) {
+        currentSub = sub;
+        subControls.hidden = false;
+        subControls.style.display = "flex";
+        document.getElementById("link-unsub-page").href = `/faas/unsubscribe/${encodeURIComponent(sub.unsubscribeToken)}`;
+        activeSubMeta.textContent = sub.inboxId
+          ? `Live Inbox #${sub.inboxId} • ${sub.timeZoneId} • every ${sub.intervalSeconds}s`
+          : `${sub.url} • ${sub.timeZoneId} • every ${sub.intervalSeconds}s`;
+        inboxBadge.className = "badge badge-danger";
+        inboxBadge.textContent = "Spamming";
+        unsubBanner.innerHTML = "";
+
+        if (pollTimer) clearInterval(pollTimer);
+        refreshInbox();
+        pollTimer = setInterval(refreshInbox, 3500);
+      }
+
+      async function refreshInbox() {
+        if (!currentSub) return;
+        const url = currentSub.inboxId
+          ? `/api/faas/inbox/${encodeURIComponent(currentSub.inboxId)}`
+          : `/api/faas/deliveries`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return;
+          let rows = await res.json();
+          if (!currentSub.inboxId) {
+            rows = rows.filter((r) => r.subscriptionId === currentSub.id);
+          }
+          renderInboxFeed(rows);
+        } catch {}
+      }
+
+      function renderInboxFeed(rows) {
+        if (!rows.length) {
+          feed.innerHTML = `<div class="card-subtle"><p class="mono" style="margin:0;color:var(--muted);">No deliveries recorded yet.</p></div>`;
+          return;
+        }
+        feed.innerHTML = rows.map((r) => {
+          const badge = r.isFriday
+            ? `<span class="badge badge-ok">FRIDAY (1x)</span>`
+            : `<span class="badge badge-danger">NOT FRIDAY</span>`;
+          let pretty = r.payloadJson;
+          try { pretty = JSON.stringify(JSON.parse(r.payloadJson), null, 2); } catch {}
+          const time = new Date(r.sentAtUtc).toLocaleTimeString();
+          return `
+            <article class="card-subtle">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-block-end:0.5rem;">
+                ${badge}
+                <span class="mono" style="font-size:0.75rem;color:var(--muted);">HTTP ${r.statusCode} &middot; ${r.latencyMs}ms &middot; ${CorpUI.escapeHtml(time)}</span>
+              </div>
+              <pre role="region" aria-label="Webhook payload" tabindex="0"><code>${CorpUI.escapeHtml(pretty)}</code></pre>
+            </article>`;
+        }).join("");
+      }
+
+      document.getElementById("btn-ping-nonfri").addEventListener("click", async () => {
+        if (!currentSub) return;
+        await fetch(`/api/faas/subscriptions/${encodeURIComponent(currentSub.id)}/ping`, { method: "POST" });
+        await refreshInbox();
+        loadTelemetry();
+      });
+
+      document.getElementById("btn-sim-friday").addEventListener("click", async () => {
+        if (!currentSub) return;
+        await fetch(`/api/faas/subscriptions/${encodeURIComponent(currentSub.id)}/ping?simulateFriday=true`, { method: "POST" });
+        await refreshInbox();
+        loadTelemetry();
+      });
+
+      document.getElementById("btn-try-unsub").addEventListener("click", async () => {
+        if (!currentSub?.unsubscribeToken) return;
+        const res = await fetch(`/api/faas/unsubscribe/${encodeURIComponent(currentSub.unsubscribeToken)}`, { method: "POST" });
+        const data = await res.json();
+        if (res.status === 202) {
+          inboxBadge.className = "badge badge-warn";
+          inboxBadge.textContent = "Unsub Queued (Friday Only)";
+          unsubBanner.innerHTML = `
+            <div class="callout callout-warn">
+              <strong>HTTP 202 — Unsubscribe Denied Until Friday (${CorpUI.escapeHtml(data.ticketId)})</strong>
+              <p style="margin:0.35rem 0 0;font-size:0.88rem;">${CorpUI.escapeHtml(data.message)}</p>
+            </div>`;
+        } else {
+          inboxBadge.className = "badge badge-ok";
+          inboxBadge.textContent = "Unsubscribed";
+          unsubBanner.innerHTML = `
+            <div class="callout callout-ok">
+              <strong>${CorpUI.escapeHtml(data.ticketId)}</strong> — ${CorpUI.escapeHtml(data.message)}
+            </div>`;
+        }
+      });
+
+      async function loadTelemetry() {
+        const tbody = document.getElementById("deliveries-tbody");
+        try {
+          const res = await fetch("/api/faas/deliveries");
+          const list = await res.json();
+          if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="6" class="mono" style="color:var(--muted);">No webhook dispatches recorded yet.</td></tr>`;
+            return;
+          }
+          tbody.innerHTML = list.slice(0, 20).map((d) => {
+            const preview = d.payloadJson.length > 96 ? d.payloadJson.slice(0, 96) + "…" : d.payloadJson;
+            return `
+              <tr>
+                <th class="mono">#${d.id}</th>
+                <td data-label="Timestamp" class="mono">${CorpUI.escapeHtml(new Date(d.sentAtUtc).toISOString().replace("T", " ").slice(0, 19))}</td>
+                <td data-label="Verdict">${d.isFriday ? '<span class="badge badge-ok">FRIDAY</span>' : '<span class="badge badge-danger">NOT FRIDAY</span>'}</td>
+                <td data-label="HTTP Status" class="mono">${d.statusCode || "ERR"}</td>
+                <td data-label="Latency" class="mono">${d.latencyMs}ms</td>
+                <td data-label="Payload" class="mono" style="font-size:0.78rem;max-inline-size:38ch;word-break:break-word;">${CorpUI.escapeHtml(preview)}</td>
+              </tr>`;
+          }).join("");
+        } catch {}
+      }
+
+      document.getElementById("btn-refresh-telemetry").addEventListener("click", loadTelemetry);
+
+      // Restore previous session demo inbox if present
+      try {
+        const saved = JSON.parse(localStorage.getItem("cs_last_faas_sub") || "null");
+        if (saved?.id && saved?.unsubscribeToken) {
+          activateSubscriptionView(saved);
+        }
+      } catch {}
+
+      initTemporalCountdown();
+      loadTelemetry();
+    })();
+  </script>
+</body>
+</html>

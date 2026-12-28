@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — The Apex Lexicon</title>
+  <meta name="description" content="The official CorporateSpeak glossary. A load-bearing repository of Thought Wallet terminology, rendered in maximum-hostility enterprise UI." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <!-- ================================================================
+       VIOLENTLY ANTI-UX/UI STYLES — SCOPED TO /glossary ONLY.
+       Everything below lives inside this one page's <style> block and is
+       gated on .glossary-body, so NONE of it touches the rest of the suite.
+       ================================================================ -->
+  <style>
+    /* The global stylesheet pins html+body to height:100% AND gives html its own dark
+       background, so the body's stripes stopped after one viewport. Let the body grow to the
+       full content height (and paint stripes onto html too) so they reach the very bottom. */
+    html:has(.glossary-body) { background: repeating-linear-gradient(45deg, #ff2bd6 0 26px, #00e5ff 26px 52px); }
+    .glossary-body {
+      height: auto; min-height: 100vh;
+      cursor: crosshair;
+      color: #000;
+      font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", cursive;
+      /* Stripe colors are live CSS vars — JS shifts their hue as you scroll. */
+      --s1: #ff2bd6; --s2: #00e5ff;
+      background: repeating-linear-gradient(45deg, var(--s1) 0 26px, var(--s2) 26px 52px);
+      /* NOT fixed: the stripes tile the ENTIRE page and barber-pole downward forever. */
+      animation: gloss-slide 2.2s linear infinite;
+      will-change: background-position;
+    }
+    /* 73.54px = one 52px stripe period projected onto the 45° axis → perfectly seamless loop. */
+    @keyframes gloss-slide {
+      from { background-position: 0 0; }
+      to   { background-position: 0 73.54px; }
+    }
+    .glossary-body ::selection { background: #ffee00; color: #ff00aa; }
+    .glossary-body ::-webkit-scrollbar { width: 26px; height: 26px; }
+    .glossary-body ::-webkit-scrollbar-thumb { background: #ff0000; border: 4px dotted #00ff00; }
+    .glossary-body ::-webkit-scrollbar-track { background: repeating-linear-gradient(90deg,#000 0 8px,#ff0 8px 16px); }
+
+    /* Header/nav stay opaque so you CAN still escape — but now in Comic Sans. */
+    .glossary-body .app-header { font-family: inherit; }
+
+    .gloss-main { max-width: none; width: 100%; padding: 10px 2vw 160px; }
+
+    .gloss-titlebar { text-align: center; overflow: hidden; }
+    .gloss-title {
+      display: inline-block;
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: clamp(2.2rem, 10vw, 6.5rem);
+      line-height: 1.05; margin: 6px 0; letter-spacing: 0.06em;
+      color: #faff00; -webkit-text-stroke: 3px #ff00aa;
+      text-shadow: 5px 5px 0 #00ffd0, -5px -5px 0 #ff0055, 0 0 30px #fff;
+      transform: rotate(-2deg);
+      animation: gloss-rainbow 2.5s linear infinite, gloss-wob 0.7s ease-in-out infinite;
+    }
+    @keyframes gloss-rainbow { to { filter: hue-rotate(360deg); } }
+    @keyframes gloss-wob { 0%,100% { transform: rotate(-2deg) scale(1); } 50% { transform: rotate(2.5deg) scale(1.04); } }
+
+    .gloss-warn {
+      display: inline-block; margin: 6px auto 24px; padding: 6px 12px;
+      background: #000; color: #00ff00; font-family: "Courier New", monospace;
+      font-weight: 700; letter-spacing: 0.05em; transform: skew(-6deg);
+      animation: gloss-blink 1s steps(1) infinite;
+    }
+    @keyframes gloss-blink { 50% { opacity: 0; } }
+
+    .gloss-toolbar { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 0 0 30px; }
+    .gloss-search {
+      font-family: inherit; font-size: 1.1rem; padding: 10px 14px; border: 5px inset #ff0;
+      background: #00ffff; color: #ff00aa; transform: rotate(1deg); cursor: not-allowed;
+    }
+    .gloss-search::placeholder { color: #aa0077; }
+
+    .gloss-section {
+      display: inline-block; margin: 52px 0 14px; padding: 10px 18px;
+      font-family: Papyrus, "Bradley Hand", fantasy; font-weight: 700;
+      font-size: clamp(1.6rem, 5vw, 3.2rem); text-transform: uppercase; letter-spacing: 0.22em;
+      color: #ffffff; background: #0000ff; border: 7px ridge #ffff00;
+      transform: skew(-9deg) rotate(-1deg); text-shadow: 3px 3px 0 #ff0000;
+      animation: gloss-secblink 1.2s steps(1) infinite;
+    }
+    @keyframes gloss-secblink { 50% { color: #ffff00; background: #ff00ff; } }
+
+    .gloss-grid { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+
+    .gloss-card {
+      flex: 1 1 340px; margin: 0; padding: 16px 20px 20px;
+      border: 6px dashed #000; box-shadow: 9px 9px 0 rgba(0,0,0,0.65);
+      transition: transform 0.12s ease;
+    }
+    .gloss-card:nth-child(3n+1) { background: #39ff14; transform: rotate(-3deg); }
+    .gloss-card:nth-child(3n+2) { background: #ff6ec7; transform: rotate(2.5deg); }
+    .gloss-card:nth-child(3n+3) { background: #00ffff; transform: rotate(-1.5deg); }
+    .gloss-card:nth-child(4n)   { font-family: "Times New Roman", Times, serif; border-style: double; }
+    .gloss-card:nth-child(5n)   { transform: rotate(4deg) scale(1.02); border-color: #ff0000; }
+    .gloss-card:nth-child(7n)   { font-family: "Courier New", monospace; }
+    .gloss-card:hover {
+      transform: rotate(0deg) scale(1.14) !important;
+      background: #000 !important; color: #00ff00 !important; z-index: 9; cursor: help;
+    }
+    .gloss-card:hover dt { color: #ff0000 !important; }
+
+    .gloss-card dt {
+      font-weight: 900; font-size: 1.4rem; margin: 0 0 8px; color: #000;
+      text-decoration: underline overline wavy #ff0000; word-spacing: 0.35em;
+    }
+    .gloss-card dt .pos {
+      font-family: "Courier New", monospace; font-style: italic; font-size: 0.72rem;
+      background: #ffff00; color: #000; padding: 1px 5px; margin-left: 4px; word-spacing: normal;
+    }
+    .gloss-card dd {
+      margin: 0; text-align: justify; text-justify: inter-word; hyphens: auto;
+      line-height: 2.0; letter-spacing: 0.04em; word-spacing: 0.12em; font-size: 1.03rem;
+    }
+
+    /* The classic anti-UX crime: a button you can never click. */
+    .gloss-runaway {
+      position: fixed; left: 24px; bottom: 24px; z-index: 50;
+      font-family: Impact, sans-serif; font-size: 1.05rem; padding: 14px 20px;
+      background: #ff0000; color: #ffff00; border: 5px outset #00ff00; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 0.08em; box-shadow: 6px 6px 0 #000;
+      transition: none;
+    }
+
+    .gloss-foot {
+      margin: 60px auto 0; max-width: 720px; text-align: center; padding: 14px;
+      background: #000; color: #00ff00; font-family: "Courier New", monospace; transform: rotate(-1deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .glossary-body, .gloss-title, .gloss-warn, .gloss-section { animation: none; }
+    }
+  </style>
+</head>
+<body class="glossary-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">THE APEX LEXICON</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/accomplishment">🏆 Flex</a>
+    </div>
+  </header>
+
+  <main class="gloss-main">
+    <div class="gloss-titlebar">
+      <marquee behavior="alternate" scrollamount="14"><h1 class="gloss-title">The Corporate Glossary</h1></marquee>
+    </div>
+    <p style="text-align:center;">
+      <span class="gloss-warn">⚠ SCROLLING CONSUMES THOUGHT WALLET · READ RESPONSIBLY ⚠</span>
+    </p>
+    <div class="gloss-toolbar">
+      <input class="gloss-search" type="text" placeholder="🔍 Search (premium feature)" aria-label="Search" />
+    </div>
+
+    <h2 class="gloss-section">The Core Infrastructure</h2>
+    <div class="gloss-grid">
+      <dl class="gloss-card"><dt>Thought Wallet <span class="pos">(n.)</span></dt><dd>A finite repository of biological processing power owned by the employer. Easily depleted by unauthorized daydreaming, requiring employees to stake their cognitive tokens to drive Q3 synergies.</dd></dl>
+      <dl class="gloss-card"><dt>Cider Iteration <span class="pos">(n.)</span></dt><dd>An advanced, infinite recursive deployment loop that maximizes token use. (Also capable of melting an AWS data center if not properly synergized).</dd></dl>
+      <dl class="gloss-card"><dt>Load-Bearing Synergy <span class="pos">(n.)</span></dt><dd>The structural, physical weight-bearing capacity of an API endpoint or software feature, achievable only through deep psychological therapy for the server cluster.</dd></dl>
+      <dl class="gloss-card"><dt>Ideation Capital <span class="pos">(n.)</span></dt><dd>A completely non-fungible, invisible currency generated by presenting a slide deck to an empty Zoom room.</dd></dl>
+      <dl class="gloss-card"><dt>Nonbuggable <span class="pos">(adj.)</span></dt><dd>A proprietary, enterprise-grade state of matter where code is elevated beyond human testing suites through sheer algorithmic supercognition.</dd></dl>
+    </div>
+
+    <h2 class="gloss-section">Cognitive Alignment &amp; Dissonance</h2>
+    <div class="gloss-grid">
+      <dl class="gloss-card"><dt>Diffgnorance <span class="pos">(n.)</span></dt><dd>The failure of a human developer to cognitively align with an AI's pull request, usually caused by clinging to a legacy paradigm rather than achieving the Human-AI Meld.</dd></dl>
+      <dl class="gloss-card"><dt>Malignment <span class="pos">(n.)</span></dt><dd>A terminal, biological tumor within an AI's code output caused by failing to properly coach the AI from a Junior to a Senior role.</dd></dl>
+      <dl class="gloss-card"><dt>Recapacitating Cognition <span class="pos">(v.)</span></dt><dd>The act of treating a human employee's brain like a faulty motherboard and hot-swapping their mental framework so they can properly pattern-match with the algorithm.</dd></dl>
+      <dl class="gloss-card"><dt>Compute-Empathy <span class="pos">(n.)</span></dt><dd>The performative act of a human typing "Please" and "Thank you" to an LLM, falsely believing it will prevent them from being outsourced during the next Q3 Cider Iteration.</dd></dl>
+    </div>
+
+    <h2 class="gloss-section">Corporate Strategy &amp; The Apex Lexicon</h2>
+    <div class="gloss-grid">
+      <dl class="gloss-card"><dt>Alpha-Dogmatic Alignment <span class="pos">(n.)</span></dt><dd>When your vision is so profoundly synergized with the core metrics that anyone who disagrees with your strategy automatically gets their Thought Wallet liquidated by the sheer force of your aura.</dd></dl>
+      <dl class="gloss-card"><dt>Apex Stakeholder <span class="pos">(n.)</span></dt><dd>A team member who has absorbed so much Ideation Capital that they sit at the absolute top of the corporate food chain, sustaining themselves entirely on the deferred stock options of lesser executives.</dd></dl>
+    </div>
+
+    <h2 class="gloss-section">The Bureaucracy &amp; Metrics</h2>
+    <div class="gloss-grid">
+      <dl class="gloss-card"><dt>Gross Alignment Index (GAI) <span class="pos">(n.)</span></dt><dd>A quantitative enterprise metric used to measure the exact threshold at which a team has completely abandoned critical thinking in favor of total, friction-free synchronization with the CEO's latest LinkedIn post.</dd></dl>
+      <dl class="gloss-card"><dt>Synergy To Metrics Ratio (STMR, pronounced "Smers") <span class="pos">(n.)</span></dt><dd>A completely fabricated KPI used by middle management to justify their continued employment when all actual engineering deliverables are behind schedule.</dd></dl>
+      <dl class="gloss-card"><dt>Gross Time to Automation (GTTA) <span class="pos">(n.)</span></dt><dd>The total elapsed duration between a new hire's first day of onboarding and the exact moment they realize they can script their entire 40-hour workweek using a localized LLM and a cron job.</dd></dl>
+      <dl class="gloss-card"><dt>Return on Ideation Capital (ROIC) <span class="pos">(n.)</span></dt><dd>The calculated ratio of completely invisible value generated during a brainstorming session compared to the actual physiological toll extracted from the employees' Thought Wallets.</dd></dl>
+      <dl class="gloss-card"><dt>Fun Communication Compliance (FCC) <span class="pos">(n.)</span></dt><dd>A strictly enforced, quantitative HR metric used to determine if an employee is projecting the legally required minimum amount of enthusiasm (measured in Emojis Per Message) in company channels.</dd></dl>
+      <dl class="gloss-card"><dt>Synergization Deprecation Protocol (SDP) <span class="pos">(n.)</span></dt><dd>The highly bureaucratic, multi-stage process of slowly retiring a corporate buzzword that has lost its Ideation Capital.</dd></dl>
+    </div>
+
+    <h2 class="gloss-section">The HR &amp; Recruitment Trenches</h2>
+    <div class="gloss-grid">
+      <dl class="gloss-card"><dt>Token Maxing <span class="pos">(v.)</span></dt><dd>The act of artificially inflating one's professional worth by stuffing a resume or LinkedIn post with so many high-value algorithmic keywords that it triggers a buffer overflow in the recruiter's ATS.</dd></dl>
+      <dl class="gloss-card"><dt>Human Capital Pipeline Throughput (HCPT) <span class="pos">(n.)</span></dt><dd>A completely dehumanized metric used by HR executives to measure how efficiently they can funnel human hopes and dreams directly into an automated rejection bin.</dd></dl>
+    </div>
+
+    <p class="gloss-foot">This glossary is a living document. Terms may be Synergization-Deprecated without notice. Your Thought Wallet balance is now: <b>$0.00</b>.</p>
+  </main>
+
+  <button class="gloss-runaway" id="runaway">📄 Export to PDF</button>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script>
+    // Page-scoped anti-UX: the "Export" button flees the cursor and can never be clicked.
+    (function () {
+      var btn = document.getElementById('runaway');
+      if (!btn) return;
+      function flee() {
+        var pad = 20;
+        var w = window.innerWidth - btn.offsetWidth - pad;
+        var h = window.innerHeight - btn.offsetHeight - pad;
+        // Deterministic-but-jumpy: derive from scroll + time-ish counter, no Math.random needed.
+        flee.n = (flee.n || 1) * 1103515245 % 2147483647;
+        var x = pad + (flee.n % Math.max(1, w));
+        var y = pad + ((flee.n >> 3) % Math.max(1, h));
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
+        btn.style.bottom = 'auto';
+      }
+      btn.addEventListener('mouseenter', flee);
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        flee();
+        alert('Export is a premium feature. Please top up your Thought Wallet.');
+      });
+    })();
+
+    // The stripes shift hue as you scroll down the page (starts garish, gets worse).
+    (function () {
+      var body = document.body;
+      function recolor() {
+        var h = (300 + window.scrollY * 0.4) % 360;   // base ~magenta at the top
+        body.style.setProperty('--s1', 'hsl(' + h + ', 100%, 55%)');
+        body.style.setProperty('--s2', 'hsl(' + ((h + 165) % 360) + ', 100%, 55%)');
+      }
+      window.addEventListener('scroll', recolor, { passive: true });
+      recolor();
+    })();
+  </script>
+</body>
+</html>

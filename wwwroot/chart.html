@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Executive Dashboard</title>
+  <meta name="description" content="Board-ready dual-axis charts engineered to deceive: a real financial metric and a meaningless buzzword score, forced to cross and imply a profound, completely fabricated correlation." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">EXECUTIVE DASHBOARD</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/broadcast">📣 Broadcast</a>
+    </div>
+  </header>
+
+  <main class="email-main chart-main">
+    <section class="email-hero">
+      <h1>Two axes. One lie.<br />A profound, completely fabricated correlation.</h1>
+      <p class="email-sub">A real financial metric on the left, a meaningless buzzword score on the right, forced to cross so the board sees causation where none exists.</p>
+    </section>
+
+    <div class="chart-card">
+      <div class="chart-title" id="chart-title">—</div>
+      <div class="chart-canvas-wrap"><canvas id="chart-canvas"></canvas></div>
+      <div class="chart-badges">
+        <span class="chart-badge" id="badge-scale"></span>
+        <span class="chart-badge" id="badge-trend"></span>
+      </div>
+      <div class="chart-insight" id="chart-insight"></div>
+      <div class="chart-actions">
+        <button class="btn primary" id="generate-btn">Generate New Metric</button>
+        <button class="btn" id="smooth-btn">📈 Smooth Data</button>
+      </div>
+      <p class="error" id="chart-error" role="alert"></p>
+    </div>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/chart.js?v=2"></script>
+</body>
+</html>

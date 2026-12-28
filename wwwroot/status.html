@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Real-time status page for nothing.corporationspeak.com, nothingapi.corporationspeak.com, and Friday as a Service.">
+  <title>Status Page for Nothing | CorporationSpeak</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/corp.css">
+</head>
+<body>
+  <div id="corp-header"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">status.corporationspeak.com &middot; Live Raw-HTTP Telemetry</p>
+      <h1>Status Page for <em>Nothing</em>.</h1>
+      <p class="hero-sub">
+        Continuous verification that <code>nothing.corporationspeak.com</code> remains pointless,
+        <code>/api/v1/nothing</code> emits zero bytes (<code>HTTP 204</code>),
+        <code>/api/v2/nothing</code> slams the TCP socket shut after <code>HTTP 100 Continue</code>,
+        and root properly responds <code>HTTP 600 Unsynergistic</code>.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="overall-heading">
+      <div class="card" id="overall-banner">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+          <div>
+            <span class="badge badge-ok" id="overall-badge">Operational</span>
+            <h2 id="overall-heading" style="margin:0.45rem 0 0.2rem;font-weight:900;">All Systems Delivering Nothing</h2>
+            <p class="mono" id="last-checked" style="margin:0;color:var(--muted);font-size:0.82rem;">Probing live hosts...</p>
+          </div>
+          <button type="button" class="btn btn-dark" id="btn-probe-now">Run Live Probe Now</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="components-heading">
+      <div class="section-head">
+        <h2 id="components-heading">System Components</h2>
+        <p class="mono">Last 30 probe intervals</p>
+      </div>
+      <div id="components-list" style="display:grid;gap:0.9rem;">
+        <div class="card mono" style="color:var(--muted);">Loading component telemetry...</div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="incidents-heading">
+      <div class="section-head">
+        <h2 id="incidents-heading">Past Incidents &amp; Post-Mortems</h2>
+        <p>Click any incident for the official root cause analysis.</p>
+      </div>
+      <div id="incidents-list" style="display:grid;gap:0.9rem;"></div>
+    </section>
+  </main>
+
+  <dialog id="postmortem-dialog" class="corp-dialog" closedby="any" aria-labelledby="pm-title">
+    <div class="dialog-head">
+      <h2 id="pm-title">Incident Post-Mortem</h2>
+      <form method="dialog">
+        <button type="submit" class="btn btn-secondary btn-sm">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body" id="pm-body"></div>
+    <div class="dialog-foot">
+      <form method="dialog">
+        <button type="submit" class="btn btn-dark btn-sm">Acknowledge &amp; Circle Back</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div id="corp-footer"></div>
+
+  <script src="/js/corp.js"></script>
+  <script>
+    (() => {
+      const compList = document.getElementById("components-list");
+      const incList = document.getElementById("incidents-list");
+      const pmDialog = document.getElementById("postmortem-dialog");
+      const pmTitle = document.getElementById("pm-title");
+      const pmBody = document.getElementById("pm-body");
+      let cachedIncidents = [];
+
+      function renderComponents(components) {
+        compList.innerHTML = components.map((c) => {
+          const ok = c.status === "Operational";
+          const bars = (c.history || []).map((v) =>
+            `<span class="uptime-bar${v === 1 ? "" : " is-down"}" aria-hidden="true"></span>`
+          ).join("");
+          return `
+            <article class="card">
+              <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0.5rem;">
+                <div>
+                  <h3 style="margin:0;font-weight:900;font-size:1.05rem;">${CorpUI.escapeHtml(c.name)}</h3>
+                  <span class="mono" style="font-size:0.78rem;color:var(--muted);">${CorpUI.escapeHtml(c.url)}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                  <span class="mono" style="font-size:0.8rem;color:var(--muted);">HTTP ${c.lastStatusCode} &middot; ${c.lastLatencyMs}ms &middot; ${c.uptimePercent}%</span>
+                  <span class="badge ${ok ? "badge-ok" : "badge-danger"}">${CorpUI.escapeHtml(c.status)}</span>
+                </div>
+              </div>
+              <div class="uptime-bars" role="img" aria-label="${c.uptimePercent}% uptime over last 30 checks">${bars}</div>
+              <p class="mono" style="margin:0;font-size:0.82rem;color:var(--muted);">${CorpUI.escapeHtml(c.summary)}</p>
+            </article>`;
+        }).join("");
+      }
+
+      function renderIncidents(incidents) {
+        cachedIncidents = incidents || [];
+        incList.innerHTML = cachedIncidents.map((inc, idx) => `
+          <article class="card">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+              <span class="badge badge-danger">${CorpUI.escapeHtml(inc.severity)}</span>
+              <span class="mono" style="font-size:0.8rem;color:var(--muted);">${CorpUI.escapeHtml(inc.id)} &middot; ${CorpUI.escapeHtml(inc.date)}</span>
+            </div>
+            <h3 style="margin:0.6rem 0 0.35rem;font-weight:900;">${CorpUI.escapeHtml(inc.title)}</h3>
+            <p style="margin:0 0 0.85rem;color:var(--muted);font-size:0.9rem;">${CorpUI.escapeHtml(inc.status)} &middot; Duration: ${CorpUI.escapeHtml(inc.duration)}</p>
+            <button type="button" class="btn btn-secondary btn-sm" data-inc-idx="${idx}">Read Root Cause Analysis</button>
+          </article>`).join("");
+      }
+
+      incList.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-inc-idx]");
+        if (!btn) return;
+        const inc = cachedIncidents[Number(btn.dataset.incIdx)];
+        if (!inc) return;
+        pmTitle.textContent = `${inc.id}: ${inc.severity}`;
+        pmBody.innerHTML = `
+          <h3 style="margin-top:0;">${CorpUI.escapeHtml(inc.title)}</h3>
+          <p class="mono" style="font-size:0.82rem;color:var(--muted);">Date: ${CorpUI.escapeHtml(inc.date)} &middot; Duration: ${CorpUI.escapeHtml(inc.duration)}</p>
+          <h4>Root Cause</h4>
+          <p>${CorpUI.escapeHtml(inc.rootCause)}</p>
+          <h4>Remediation &amp; Action Items</h4>
+          <ul>${inc.actionItems.map((a) => `<li>${CorpUI.escapeHtml(a)}</li>`).join("")}</ul>`;
+        pmDialog.showModal();
+      });
+
+      async function loadStatus() {
+        const res = await fetch("/api/status");
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("overall-heading").textContent = d.overallStatus;
+        const badge = document.getElementById("overall-badge");
+        badge.className = d.overallHealthy ? "badge badge-ok" : "badge badge-warn";
+        badge.textContent = d.overallHealthy ? "99.999% Operational" : "Attention Needed";
+        document.getElementById("last-checked").textContent = `Last updated: ${new Date(d.checkedAtUtc).toLocaleTimeString()}`;
+        renderComponents(d.components || []);
+        renderIncidents(d.incidents || []);
+      }
+
+      document.getElementById("btn-probe-now").addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        btn.textContent = "Probing Live Servers...";
+        try {
+          await fetch("/api/status/probe", { method: "POST" });
+          await loadStatus();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Run Live Probe Now";
+        }
+      });
+
+      loadStatus();
+    })();
+  </script>
+</body>
+</html>

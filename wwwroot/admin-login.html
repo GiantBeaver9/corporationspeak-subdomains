@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Calibration Login</title>
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="brand"><span class="brand-mark">◈</span><h1>Calibration</h1></div>
+    <p class="tagline">Sign in to tune the models &amp; prompts.</p>
+
+    <form id="login-form" autocomplete="off">
+      <label>Username
+        <input type="text" id="username" required autofocus />
+      </label>
+      <label>Password
+        <input type="password" id="password" required />
+      </label>
+      <button type="submit" id="login-btn">Sign in</button>
+      <p class="error" id="login-error" role="alert"></p>
+    </form>
+
+    <p class="fine-print"><a class="calibrate-link" href="/">← Back to the show</a></p>
+  </main>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const errorEl = document.getElementById('login-error');
+    const btn = document.getElementById('login-btn');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.textContent = '';
+      btn.disabled = true; btn.textContent = 'Signing in…';
+      try {
+        const resp = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value,
+          }),
+        });
+        if (resp.ok) { window.location.href = '/admin'; return; }
+        const data = await resp.json().catch(() => ({}));
+        errorEl.textContent = data.error || 'Sign-in failed.';
+      } catch {
+        errorEl.textContent = 'Network error.';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sign in';
+      }
+    });
+  </script>
+</body>
+</html>

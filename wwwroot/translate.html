@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Corporate Bullshit Translator</title>
+  <meta name="description" content="An enterprise-grade translation engine that decodes any corporate communication into raw, unvarnished truth." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">BULLSHIT TRANSLATOR</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/broadcast">📣 Broadcast</a>
+    </div>
+  </header>
+
+  <main class="email-main tr-main">
+    <section class="email-hero">
+      <h1>Decode any corporate communication<br />into raw, unvarnished truth.</h1>
+      <p class="email-sub">Enterprise-grade neural translation. Paste anything. Receive clarity.</p>
+    </section>
+
+    <div class="tr-panes">
+      <div class="tr-pane">
+        <div class="tr-pane-label">Input · Synergistic Communication</div>
+        <textarea id="tr-input" spellcheck="false" placeholder="Paste that Slack message, the 4-page Q3 strategy memo, or the entire Bee Movie script…"></textarea>
+      </div>
+      <div class="tr-arrow">→</div>
+      <div class="tr-pane">
+        <div class="tr-pane-label tr-truth">Output · Raw Truth</div>
+        <div class="tr-output" id="tr-output"><span class="tr-placeholder">Awaiting synergistic input…</span></div>
+      </div>
+    </div>
+
+    <div class="tr-actions">
+      <button id="translate-btn" class="btn primary tr-btn">Translate</button>
+      <span class="tr-status" id="tr-status"></span>
+    </div>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/translate.js?v=2"></script>
+</body>
+</html>

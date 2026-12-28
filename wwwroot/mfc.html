@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Mandatory Fun Committee</title>
+  <meta name="description" content="A randomly generated, terrifying team-building activity — delivered as a real calendar invite you cannot decline." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">MANDATORY FUN COMMITTEE</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/meeting">📅 Bad Meeting</a>
+      <span class="mfc-avatar-chip" id="avatar-chip" hidden></span>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>It's time for some<br />Mandatory&nbsp;Fun.™</h1>
+      <p class="email-sub">Attendance is not optional. Neither is the fun. Neither is the calendar invite.</p>
+    </section>
+
+    <div class="email-card">
+      <button id="generate-btn" class="btn primary email-translate">Generate my Fun&nbsp;🎉</button>
+      <p class="error" id="mfc-error" role="alert"></p>
+    </div>
+
+    <article class="invite-card" id="output" hidden>
+      <div class="invite-head">
+        <span class="invite-flag">📅 MANDATORY</span>
+        <span class="invite-accept">Organizer: Mandatory Fun Committee</span>
+      </div>
+      <h2 class="invite-title" id="mfc-title"></h2>
+      <div class="invite-meta"><div class="invite-when"><span class="invite-ico">🕐</span> <span id="mfc-when"></span></div></div>
+      <p class="invite-desc" id="mfc-desc"></p>
+
+      <div class="mfc-rsvp">
+        <div class="invite-label">RSVP <span class="mfc-rsvp-note">(both answers are yes)</span></div>
+        <div class="mfc-rsvp-btns">
+          <button class="btn" id="rsvp-yes">Yes</button>
+          <button class="btn primary" id="rsvp-tsunami">I'll Bring the Tsunami 🌊</button>
+        </div>
+        <p class="mfc-rsvp-confirm" id="rsvp-confirm" hidden></p>
+      </div>
+
+      <div class="email-actions">
+        <button class="btn primary" id="ics-btn">⬇ Add to calendar (.ics)</button>
+        <button class="btn ghost" id="again-btn">Generate more Fun</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- Mandatory avatar customization -->
+  <div class="mfc-modal" id="avatar-modal" hidden>
+    <div class="mfc-modal-box">
+      <h3>Mandatory Avatar Customization</h3>
+      <p>Before you may access the Fun, our AI has reimagined your corporate headshot as a synergistic animal. You cannot proceed until this is saved.</p>
+      <div class="mfc-animal" id="avatar-animal">🦦 The Synergistic Otter</div>
+      <div class="mfc-modal-actions">
+        <button class="btn ghost" id="avatar-reroll">Reimagine again</button>
+        <button class="btn primary" id="avatar-save">Save as my avatar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- The "Unpacking" guilt modal (fires if you look away) -->
+  <div class="mfc-modal" id="unpack-modal" hidden>
+    <div class="mfc-modal-box">
+      <h3>It looks like you're minimizing Fun.</h3>
+      <p>Are you sure you are <em>“holding space”</em> for your team's collective bandwidth? We noticed you looked away. We need to unpack this.</p>
+      <div class="mfc-modal-actions">
+        <button class="btn primary" id="unpack-ok">I will re-engage with the Fun</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/mfc.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Calibration Console</title>
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="admin-body">
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">◈</span><strong>Calibration Console</strong></div>
+    <div class="header-controls">
+      <a class="btn ghost" href="/admin/resumes">📄 Collected résumés</a>
+      <a class="btn ghost" href="/" target="_blank">View the show ↗</a>
+      <button class="btn ghost" id="logout-btn">Sign out</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <p class="admin-note" id="provider-note"></p>
+
+    <form id="cal-form" class="admin-grid">
+      <!-- Every field group is rendered here from the server-provided schema. -->
+      <div id="fields" class="admin-grid" style="display:contents"></div>
+
+      <section class="card wide">
+        <h2>Try it</h2>
+        <div class="two">
+          <button type="button" class="btn" id="test-a">Test Manager A</button>
+          <button type="button" class="btn" id="test-b">Test Manager B</button>
+        </div>
+        <div class="preview" id="preview">Preview appears here — it uses your current (unsaved) settings.</div>
+      </section>
+
+      <div class="admin-actions">
+        <button type="submit" class="btn primary" id="save-btn">Save calibration</button>
+        <button type="button" class="btn" id="reset-all-btn" title="Load every field from the code/config defaults">↺ Reset all to defaults</button>
+        <span class="status" id="save-status"></span>
+      </div>
+    </form>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/admin.js?v=2"></script>
+</body>
+</html>

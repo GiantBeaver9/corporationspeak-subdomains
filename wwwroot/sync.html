@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Global All-Hands Synergy Board — Real-time SignalR corporate buzzword alignment engine backed by SQLite.">
+  <title>Global All-Hands Synergy Board | CorporationSpeak</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/corp.css">
+  <style>
+    .buzz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+      gap: 0.75rem;
+    }
+    .buzz-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.3rem;
+      padding: 1rem;
+      min-block-size: 86px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+      transition: transform 80ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .buzz-btn:hover {
+      border-color: var(--red);
+      background: var(--surface-2);
+    }
+    .buzz-btn:active {
+      transform: translateY(2px);
+    }
+    .buzz-btn strong {
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .buzz-btn span {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .bar-track {
+      block-size: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-block-start: 0.35rem;
+    }
+    .bar-fill {
+      block-size: 100%;
+      background: var(--red);
+      transition: inline-size 260ms ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="corp-header"></div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">sync.corporationspeak.com &middot; Real-Time SignalR War Room</p>
+      <h1>Global All-Hands <em>Synergy</em> Board.</h1>
+      <p class="hero-sub">
+        Every button press broadcasts live to every visitor via ASP.NET Core SignalR and permanently raises our meaningless Q4 Executive Alignment Index.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="grid-3">
+        <div class="stat-box">
+          <span class="stat-label">Q4 Alignment Index</span>
+          <strong class="stat-value is-green mono" id="syn-index">—%</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Buzzwords Deployed</span>
+          <strong class="stat-value is-red mono" id="syn-total">—</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">SignalR Connection</span>
+          <strong class="stat-value mono" id="syn-conn" style="font-size:1.15rem;">Connecting…</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card" aria-labelledby="controls-heading">
+      <div style="display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem;margin-block-end:1.15rem;">
+        <div class="field" style="margin:0;flex:1 1 240px;max-inline-size:360px;">
+          <label for="syn-name">Your Executive Display Name</label>
+          <input type="text" id="syn-name" maxlength="40" value="VP of Alignment" autocomplete="nickname">
+        </div>
+        <div class="radio-option" style="margin:0;">
+          <input type="checkbox" id="chime-toggle">
+          <label for="chime-toggle">
+            Enable Corporate Elevator Chime
+            <small>Muted by default (WCAG 1.4.2 compliant)</small>
+          </label>
+        </div>
+      </div>
+
+      <h2 id="controls-heading" style="margin:0 0 0.75rem;font-size:1.1rem;font-weight:900;">Deploy Strategic Buzzwords</h2>
+      <div class="buzz-grid" id="buzz-grid">
+        <button type="button" class="buzz-btn" data-phrase="circle-back"><strong>Circle Back</strong><span data-count="circle-back">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="take-offline"><strong>Take This Offline</strong><span data-count="take-offline">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="boil-ocean"><strong>Boil the Ocean</strong><span data-count="boil-ocean">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="put-a-pin"><strong>Put a Pin in It</strong><span data-count="put-a-pin">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="per-last-email"><strong>Per My Last Email</strong><span data-count="per-last-email">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="move-needle"><strong>Move the Needle</strong><span data-count="move-needle">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="touch-base"><strong>Touch Base</strong><span data-count="touch-base">0 clicks</span></button>
+        <button type="button" class="buzz-btn" data-phrase="synergize"><strong>Synergize</strong><span data-count="synergize">0 clicks</span></button>
+      </div>
+    </section>
+
+    <section class="section split-layout" aria-label="Leaderboard and Live Feed">
+      <div class="card">
+        <h2 style="margin:0 0 0.85rem;font-weight:900;">Buzzword Share of Voice</h2>
+        <div id="syn-bars" style="display:grid;gap:0.75rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 0.85rem;font-weight:900;">Live All-Hands Ticker</h2>
+        <ul id="syn-feed" aria-live="polite" style="list-style:none;margin:0;padding:0;display:grid;gap:0.55rem;max-block-size:380px;overflow:auto;">
+          <li class="mono" style="color:var(--muted);font-size:0.84rem;">Waiting for stakeholders to circle back...</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="corp-footer"></div>
+
+  <script src="/js/corp.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js" crossorigin="anonymous"></script>
+  <script>
+    (() => {
+      const indexEl = document.getElementById("syn-index");
+      const totalEl = document.getElementById("syn-total");
+      const connEl = document.getElementById("syn-conn");
+      const barsEl = document.getElementById("syn-bars");
+      const feedEl = document.getElementById("syn-feed");
+      const nameIn = document.getElementById("syn-name");
+      const chimeToggle = document.getElementById("chime-toggle");
+
+      let audioCtx = null;
+      let hub = null;
+
+      function playChime() {
+        if (!chimeToggle.checked) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = audioCtx.currentTime;
+          [523.25, 659.25].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.25);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.26);
+          });
+        } catch {}
+      }
+
+      function renderSnapshot(snap) {
+        if (!snap) return;
+        indexEl.textContent = `${snap.alignmentIndex}%`;
+        totalEl.textContent = snap.totalClicks.toLocaleString();
+
+        const maxCount = Math.max(1, ...snap.phrases.map((p) => p.count));
+        for (const p of snap.phrases) {
+          const span = document.querySelector(`[data-count="${p.key}"]`);
+          if (span) span.textContent = `${p.count.toLocaleString()} clicks`;
+        }
+
+        barsEl.innerHTML = snap.phrases.map((p) => {
+          const pct = Math.round((p.count / maxCount) * 100);
+          return `
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:700;">
+                <span>${CorpUI.escapeHtml(p.label)}</span>
+                <span class="mono" style="color:var(--muted);">${p.count.toLocaleString()}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="inline-size:${pct}%;"></div></div>
+            </div>`;
+        }).join("");
+
+        if (snap.recentEvents && snap.recentEvents.length) {
+          feedEl.innerHTML = snap.recentEvents.map((ev) => {
+            const t = new Date(ev.clickedAtUtc).toLocaleTimeString();
+            return `
+              <li class="card-subtle" style="padding:0.6rem 0.8rem;">
+                <strong>${CorpUI.escapeHtml(ev.displayName)}</strong>
+                deployed <span class="badge badge-danger">${CorpUI.escapeHtml(ev.phraseLabel)}</span>
+                <span class="mono" style="float:right;font-size:0.74rem;color:var(--muted);">${CorpUI.escapeHtml(t)}</span>
+              </li>`;
+          }).join("");
+        }
+      }
+
+      async function trigger(phraseKey) {
+        const displayName = nameIn.value.trim() || "Anonymous VP";
+        playChime();
+        if (hub && hub.state === "Connected") {
+          await hub.invoke("TriggerBuzzword", phraseKey, displayName);
+        } else {
+          const res = await fetch("/api/synergy/click", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phraseKey, displayName })
+          });
+          if (res.ok) {
+            const d = await res.json();
+            renderSnapshot(d.snapshot);
+          }
+        }
+      }
+
+      document.getElementById("buzz-grid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-phrase]");
+        if (!btn) return;
+        trigger(btn.dataset.phrase);
+      });
+
+      // Initial REST load + SignalR connection
+      fetch("/api/synergy/snapshot").then((r) => r.json()).then(renderSnapshot).catch(() => {});
+
+      if (window.signalR) {
+        hub = new signalR.HubConnectionBuilder()
+          .withUrl("/hubs/synergy")
+          .withAutomaticReconnect()
+          .build();
+
+        hub.on("SynergySnapshot", (snap) => renderSnapshot(snap));
+        hub.on("SynergyUpdate", (msg) => {
+          renderSnapshot(msg.snapshot);
+          playChime();
+        });
+        hub.onreconnecting(() => { connEl.textContent = "Reconnecting…"; });
+        hub.onreconnected(() => { connEl.textContent = "Live (SignalR)"; });
+
+        hub.start()
+          .then(() => { connEl.textContent = "Live (SignalR)"; })
+          .catch(() => { connEl.textContent = "REST Fallback"; });
+      } else {
+        connEl.textContent = "REST Fallback";
+      }
+    })();
+  </script>
+</body>
+</html>

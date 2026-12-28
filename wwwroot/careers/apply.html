@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Apply</title>
+  <meta name="description" content="Upload your resume in PDF format. On the next page you will re-type every piece of it into a broken proprietary form." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">APPLICATION · STEP 1 OF ∞</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/careers">← Careers</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <div class="email-card apply-card">
+      <h1 class="apply-h1">Upload Your Resume</h1>
+      <p class="apply-lead">Please upload your resume in <b>PDF format</b>. On the next page, you will be required to <b>manually re-type every single piece of information from that exact PDF</b> into a broken proprietary form.</p>
+
+      <label class="apply-drop" for="resume">
+        <input type="file" id="resume" accept="application/pdf" hidden />
+        <span class="apply-drop-ico">📄</span>
+        <span id="drop-label">Click to upload your resume (PDF only)</span>
+      </label>
+      <p class="apply-note" id="apply-note">Accepted format: PDF. Max size: 2MB. Your resume will not be read by a human.</p>
+
+      <button class="btn primary email-translate" id="continue-btn" disabled>Continue to Manual Re-Entry&nbsp;→</button>
+      <p class="careers-fine">By continuing you consent to entering the same information twice, then a third time after your session times out.</p>
+      <p class="careers-fine" style="opacity:.85">🔒 <b>Data retention notice:</b> We retain your resume <b>indefinitely</b>, for reasons we are not obligated to, and will not, disclose.</p>
+    </div>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script src="/careers-conscript.js?v=2"></script>
+  <script>
+    (function () {
+      var file = document.getElementById('resume');
+      var label = document.getElementById('drop-label');
+      var note = document.getElementById('apply-note');
+      var cont = document.getElementById('continue-btn');
+      file.addEventListener('change', function () {
+        var f = file.files && file.files[0];
+        if (!f) return;
+        if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) {
+          note.textContent = '⚠ Only PDF is accepted. Your ' + (f.name.split('.').pop() || 'file') + ' has been rejected and logged.';
+          return;
+        }
+        label.textContent = '✅ ' + f.name;
+        note.textContent = 'Resume received. It will now be ignored, and you will re-type its contents via manual keystroke entry.';
+        cont.disabled = false;
+      });
+      cont.addEventListener('click', async function () {
+        if (cont.disabled) return;
+        var f = file.files && file.files[0];
+        cont.disabled = true;
+        cont.textContent = 'Uploading (we will not read it)…';
+        try {
+          if (f) {
+            var fd = new FormData();
+            fd.append('resume', f, f.name);
+            await fetch('/api/careers/upload', { method: 'POST', body: fd });
+          }
+        } catch (e) {
+          /* proceed regardless — the trap continues either way */
+        }
+        (window.CorpConscript ? window.CorpConscript.leaveTo : function (u) { location.href = u; })('/humansoulcrushing');
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Security as a Service</title>
+  <meta name="description" content="Paste clean, readable code. Get back oppressive, over-engineered enterprise anti-code." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">ENTERPRISE OBFUSCATOR</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/jiraautomation">⚙️ Agile</a>
+      <a class="calibrate-link" href="/agenda">🕳️ Sync-Hole</a>
+    </div>
+  </header>
+
+  <main class="email-main uncode-main">
+    <section class="email-hero">
+      <h1>Job Security as a Service</h1>
+      <p class="email-sub">Paste something clean and readable. We'll make it un-fireable.</p>
+    </section>
+
+    <div class="email-card uncode-card">
+      <label class="email-label" for="code">Your embarrassingly readable code</label>
+      <textarea id="code" spellcheck="false" rows="8" placeholder="for (let i = 0; i < 10; i++) {&#10;    console.log(i);&#10;}"></textarea>
+      <button id="generate-btn" class="btn primary email-translate">Enterprise-ify&nbsp;🏛️</button>
+      <p class="error" id="uncode-error" role="alert"></p>
+    </div>
+
+    <article class="uncode-output" id="output" hidden>
+      <div class="jira-head">
+        <span class="jira-key">// AbstractOutputArtifact</span>
+        <span class="jira-type">Enterprise-grade</span>
+      </div>
+      <pre class="code-block" id="code-out"></pre>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Obfuscate again</button>
+      </div>
+    </article>
+  </main>
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+
+  <script src="/uncode.js?v=2"></script>
+</body>
+</html>

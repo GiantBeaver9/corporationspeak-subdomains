@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Contact Us</title>
+  <meta name="description" content="Reach out to our cross-functional stakeholder alignment team. Please allow 4–6 weeks for your inquiry to be properly siloed and ultimately ignored." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">CONTACT</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/cancel">🪤 Cancel Plan</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>Let's touch base<br />and circle back.</h1>
+      <p class="email-sub">Your inquiry is important to us as a data point. Complete the form below to enter our cross-functional review pipeline.</p>
+    </section>
+
+    <div class="email-card" id="form-card">
+      <label class="email-label" for="name">Full Name</label>
+      <input type="text" id="name" maxlength="120" placeholder="e.g. Charlie from Atlassian" />
+
+      <label class="email-label" for="email">Work Email</label>
+      <input type="email" id="email" maxlength="160" placeholder="you@enterprise.example" />
+
+      <label class="email-label" for="reason">I am reaching out to…</label>
+      <select id="reason">
+        <option>Circle back on a previous circle-back</option>
+        <option>Pick your brain (unpaid)</option>
+        <option>Sync offline about syncing online</option>
+        <option>Align on our alignment</option>
+        <option>Leverage your bandwidth</option>
+        <option>Ideate, holistically</option>
+        <option>Report that this website is attacking me personally</option>
+      </select>
+
+      <label class="email-label" for="message">Your Message</label>
+      <textarea id="message" rows="4" maxlength="2000" placeholder="Please keep this to 3–5 sentences minimum. Be performative."></textarea>
+
+      <button id="submit-btn" class="btn primary email-translate">Submit for Cross-Functional Review</button>
+      <p class="contact-disclaimer">(Please allow 4–6 weeks for your inquiry to be properly siloed and ultimately ignored.)</p>
+      <p class="error" id="contact-error" role="alert"></p>
+    </div>
+
+    <article class="email-output" id="output" hidden>
+      <div class="email-chrome"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <div class="email-paper" id="receipt"></div>
+      <div class="email-actions">
+        <button class="btn ghost" id="again-btn">Submit Another Inquiry Into the Void</button>
+      </div>
+    </article>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script>
+    (function () {
+      var els = {
+        card: document.getElementById('form-card'),
+        name: document.getElementById('name'),
+        email: document.getElementById('email'),
+        reason: document.getElementById('reason'),
+        submit: document.getElementById('submit-btn'),
+        error: document.getElementById('contact-error'),
+        output: document.getElementById('output'),
+        receipt: document.getElementById('receipt'),
+        again: document.getElementById('again-btn'),
+      };
+
+      // The submission goes nowhere. There is no backend. That is the entire point.
+      function submit() {
+        els.error.textContent = '';
+        var name = els.name.value.trim();
+        if (!name) { els.error.textContent = 'A name is required so we know whom to specifically ignore.'; els.name.focus(); return; }
+
+        els.submit.disabled = true;
+        els.submit.textContent = 'Routing to a working group…';
+
+        // Fake "processing", because instant rejection would feel less bureaucratic.
+        setTimeout(function () {
+          var ticket = 'CS-' + Math.floor(100000 + Math.random() * 899999);
+          var depts = Math.floor(3 + Math.random() * 6);
+          var reason = els.reason.value;
+          els.receipt.innerHTML =
+            '<p><b>✅ Inquiry received.</b></p>' +
+            '<p>Ticket <b>' + ticket + '</b> has been created and immediately assigned to a cross-functional working group of <b>' + depts + '</b> departments, none of which own it.</p>' +
+            '<p>Your inquiry — <i>"' + escapeHtml(reason) + '"</i> — has been successfully <b>siloed</b>. It now sits in a backlog that is not actively groomed. A stakeholder may or may not circle back within <b>4–6 weeks</b>.</p>' +
+            '<p style="color:var(--muted)">Please do not follow up. Following up resets the 4–6 week clock and re-silos your ticket. This is not a confirmation email; no confirmation email will be sent. There is only the process.</p>';
+          els.output.hidden = false;
+          els.card.hidden = true;
+          els.output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          els.submit.disabled = false;
+          els.submit.textContent = 'Submit for Cross-Functional Review';
+        }, 1400);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      els.submit.addEventListener('click', submit);
+      els.again.addEventListener('click', function () {
+        els.output.hidden = true;
+        els.card.hidden = false;
+        els.name.value = ''; els.email.value = '';
+        document.getElementById('message').value = '';
+        els.card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    })();
+  </script>
+</body>
+</html>

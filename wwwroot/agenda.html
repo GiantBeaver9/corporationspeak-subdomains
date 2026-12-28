@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — The Sync-Hole</title>
+  <meta name="description" content="Generate a meeting agenda that stretches zero content across a full hour, scheduled to the second." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">THE SYNC-HOLE</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/email">✉ Email</a>
+      <a class="calibrate-link" href="/jiraautomation">⚙️ Agile</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>Stretch zero content across<br />a full hour of everyone's life.</h1>
+      <p class="email-sub">You don't need to know what the meeting's about. Just how long you need to look busy.</p>
+    </section>
+
+    <div class="email-card jira-card">
+      <label class="email-label" for="minutes">Time block</label>
+      <select id="minutes">
+        <option value="30">30 minutes</option>
+        <option value="45">45 minutes</option>
+        <option value="60" selected>60 minutes</option>
+        <option value="90">90-Minute Strategy Sync (the dreaded one)</option>
+      </select>
+
+      <label class="email-label" for="vibe">The organizer's vibe</label>
+      <select id="vibe"></select>
+
+      <label class="jira-toggle">
+        <input type="checkbox" id="guilt" />
+        <span>Invite someone <b>entirely unnecessary</b> to establish dominance</span>
+      </label>
+
+      <button id="generate-btn" class="btn primary email-translate">Schedule the void&nbsp;🕳️</button>
+      <p class="error" id="agenda-error" role="alert"></p>
+    </div>
+
+    <article class="jira-output" id="output" hidden>
+      <div class="jira-head"><span class="jira-key">📅 CAL-INVITE</span><span class="jira-type">Mandatory</span></div>
+      <div class="jira-body agenda-body" id="agenda-body"></div>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Re-schedule</button>
+      </div>
+    </article>
+  </main>
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+
+  <script src="/agenda.js?v=2"></script>
+</body>
+</html>
