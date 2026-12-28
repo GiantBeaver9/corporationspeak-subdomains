@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — The Oracle of Occupational Obsolescence</title>
+  <meta name="description" content="Ask the Oracle whether your job is safe. It never is. Receive the precise, dystopian reason your role is already being automated away — plus your survival probability and obsolescence countdown." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <style>
+    .orc-main { max-width: 760px; margin: 0 auto; padding: 4vh 20px 12vh; }
+    .orc-hero { text-align: center; margin-bottom: 26px; }
+    .orc-hero h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 0 0 10px; line-height: 1.12; }
+    .orc-hero .eye { font-size: 2.4rem; display: block; margin-bottom: 8px; filter: drop-shadow(0 0 14px rgba(123,92,255,0.5)); }
+    .orc-hero p { color: var(--muted); font-size: 1rem; max-width: 560px; margin: 0 auto; line-height: 1.55; }
+    .orc-ask { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px auto 0; max-width: 560px; }
+    .orc-input { flex: 1; min-width: 220px; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 14px 16px; font-size: 1rem; font-family: inherit; }
+    .orc-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .orc-error { color: var(--danger); font-weight: 700; text-align: center; margin: 14px 0 0; min-height: 1.1em; }
+
+    .orc-consulting { text-align: center; color: var(--muted); margin-top: 28px; font-style: italic; }
+    .orc-consulting .spin { display: inline-block; animation: orc-spin 1.4s linear infinite; }
+    @keyframes orc-spin { to { transform: rotate(360deg); } }
+
+    .orc-dossier { margin-top: 30px; border: 1px solid #3a2a5a; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(180deg, #140f22, #0c0a14); box-shadow: 0 30px 90px rgba(0,0,0,0.5); }
+    .orc-dossier[hidden] { display: none; }
+    .orc-dossier-head { padding: 14px 20px; background: #1b1330; border-bottom: 1px solid #3a2a5a;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .orc-dossier-head .tag { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: #b39cff; font-weight: 800; }
+    .orc-dossier-head .job { font-weight: 800; }
+    .orc-verdict { padding: 22px 20px; font-size: 1.12rem; line-height: 1.6; color: #efe9ff; }
+    .orc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #3a2a5a; border-top: 1px solid #3a2a5a; }
+    .orc-cell { background: #100c1c; padding: 18px 20px; }
+    .orc-cell .k { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #8b95a6; margin-bottom: 6px; }
+    .orc-cell .v { font-size: 1.5rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #ff5a5a; }
+    .orc-cell .v.small { font-size: 1.05rem; color: #efe9ff; line-height: 1.35; }
+    .orc-cell.wide { grid-column: 1 / -1; }
+    .orc-cta { padding: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; border-top: 1px solid #3a2a5a; }
+    @media (max-width: 560px) { .orc-grid { grid-template-columns: 1fr; } }
+
+    .orc-modal { position: fixed; inset: 0; z-index: 8600; background: rgba(6,4,14,0.9); display: grid; place-items: center; padding: 20px; }
+    .orc-modal[hidden] { display: none; }
+    .orc-modal-box { width: min(540px, 100%); background: #140f22; border: 1px solid #3a2a5a; border-radius: 14px;
+      padding: 26px; text-align: center; box-shadow: 0 30px 90px rgba(0,0,0,0.65); }
+    .orc-modal-box h3 { margin: 0 0 12px; font-size: 1.3rem; color: #b39cff; }
+    .orc-modal-box .amt { font-size: 2rem; font-weight: 900; color: #ff5a5a; margin: 4px 0 12px; }
+    .orc-modal-box p { color: #b9c2d0; margin: 0 0 20px; line-height: 1.55; }
+    .orc-modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">OCCUPATIONAL OBSOLESCENCE</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/careers">🧑‍💼 Careers</a>
+    </div>
+  </header>
+
+  <main class="orc-main">
+    <section class="orc-hero">
+      <span class="eye">🔮</span>
+      <h1>Is your job automatable?</h1>
+      <p>Ask the Oracle of Occupational Obsolescence. It sees the labor futures market in full. It will tell you precisely how your role is already being automated — and the limited residual biological utility you retain. <b>It has never once said a job is safe.</b></p>
+    </section>
+
+    <div class="orc-ask">
+      <input class="orc-input" id="job" type="text" maxlength="120" placeholder="What is your job? e.g. Middle Manager, Copywriter, Radiologist…" />
+      <button class="btn primary email-translate" id="ask-btn">Contact Oracle&nbsp;🔮</button>
+    </div>
+    <p class="orc-error" id="error" role="alert"></p>
+
+    <p class="orc-consulting" id="consulting" hidden><span class="spin">◍</span> The Oracle is consulting the labor futures market…</p>
+
+    <article class="orc-dossier" id="dossier" hidden>
+      <div class="orc-dossier-head">
+        <span class="tag">Obsolescence Dossier · Confidential</span>
+        <span class="job" id="d-job"></span>
+      </div>
+      <div class="orc-verdict" id="d-verdict"></div>
+      <div class="orc-grid">
+        <div class="orc-cell">
+          <div class="k">Survival probability</div>
+          <div class="v" id="d-prob">—</div>
+        </div>
+        <div class="orc-cell">
+          <div class="k">Estimated time to automation</div>
+          <div class="v" id="d-countdown">—</div>
+        </div>
+        <div class="orc-cell wide">
+          <div class="k">Residual biological utility</div>
+          <div class="v small" id="d-residual">—</div>
+        </div>
+        <div class="orc-cell wide">
+          <div class="k">Your role is already being performed by</div>
+          <div class="v small" id="d-replacement">—</div>
+        </div>
+      </div>
+      <div class="orc-cta">
+        <a class="btn primary" id="settle-btn" href="/donate">Settle your obsolescence fee →</a>
+        <a class="btn ghost" href="/humansoulcrushing">Re-apply as a biological compute engine</a>
+        <button class="btn ghost" id="again-btn" type="button">Consult again</button>
+      </div>
+    </article>
+  </main>
+
+  <div class="orc-modal" id="fee-modal" hidden>
+    <div class="orc-modal-box">
+      <h3>🔮 Oracular Consulting Fee Due</h3>
+      <div class="amt">$5,000.00</div>
+      <p id="fee-body">The Oracle has rendered its pronouncement upon your occupation. A mandatory <b>$5,000 consulting fee</b> is now due for this act of occupational foresight. Non-refundable. Your <b>residual biological utility</b> does not qualify for a payment plan.</p>
+      <div class="orc-modal-actions">
+        <button class="btn primary" id="fee-pay">Pay the $5,000 consulting fee</button>
+        <button class="btn ghost" id="fee-dispute">I dispute the Oracle's findings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script>
+    (function () {
+      var el = function (id) { return document.getElementById(id); };
+      var jobInput = el('job'), askBtn = el('ask-btn'), errEl = el('error');
+      var consulting = el('consulting'), dossier = el('dossier');
+      var enabled = true;
+
+      // The Oracle's roster of the systems that have already replaced you.
+      var REPLACERS = [
+        'an unsupervised inference loop running on a single spot instance',
+        'SYNERGY-7, our in-house alignment model, at 1/400th the cost',
+        'a scheduled cron job and three lines of glue code',
+        'AlignmentGPT, which does not require dental',
+        'a fine-tuned model that never sleeps, unionizes, or asks for a raise',
+        'ProComplianceNet, running continuously since the last reorg',
+        'the Ambient Workflow Daemon (it does not know it replaced you)',
+        'a spreadsheet macro a contractor wrote in an afternoon',
+        'MiddleManager-9000, currently scheduling meetings about your removal',
+        'an autonomous agent swarm billed to the innovation budget'
+      ];
+
+      // The few menial functions a human may still transitionally serve.
+      var RESIDUALS = [
+        'occasional physical presence at the office plant-watering rotation',
+        'manual CAPTCHA solving during model-retraining windows',
+        'legacy password recall and badge-door authentication',
+        'absorbing blame during quarterly business reviews',
+        'holding the umbrella at offsite team photos',
+        'providing a human name for the AI to sign emails with',
+        'sitting in meetings so the room does not appear empty',
+        'laughing at leadership jokes in real time',
+        'being escalated to when a customer demands "a real person"'
+      ];
+      function residual() { return (Math.random() * 6.5 + 0.4).toFixed(1) + '% — retained for ' + pick(RESIDUALS) + '.'; }
+
+      function pct() { return (Math.random() * 0.09).toFixed(3) + '%'; }
+      function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+      function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+      // Live ticking countdown to the automation date.
+      var timer = null;
+      function startCountdown(days) {
+        var target = Date.now() + days * 86400000;
+        function tick() {
+          var ms = target - Date.now();
+          if (ms < 0) ms = 0;
+          var d = Math.floor(ms / 86400000);
+          var h = Math.floor((ms % 86400000) / 3600000);
+          var m = Math.floor((ms % 3600000) / 60000);
+          var s = Math.floor((ms % 60000) / 1000);
+          el('d-countdown').textContent = d + 'd ' + (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+        }
+        tick();
+        if (timer) clearInterval(timer);
+        timer = setInterval(tick, 1000);
+      }
+
+      function settle(href) {
+        // Route through the conscription guard if we ever share it; otherwise plain.
+        window.location.href = href;
+      }
+
+      async function consult() {
+        var job = jobInput.value.trim();
+        errEl.textContent = '';
+        if (!job) { errEl.textContent = 'Name your job so the Oracle may pronounce its obsolescence.'; return; }
+        askBtn.disabled = true; dossier.hidden = true; consulting.hidden = false;
+        try {
+          var r = await fetch('/api/oracle/generate', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ job: job })
+          });
+          var data = await r.json().catch(function () { return {}; });
+          if (!r.ok) { throw new Error(data.error || 'The Oracle is unreachable. Your obsolescence is unaffected.'); }
+          el('d-job').textContent = job;
+          el('d-verdict').textContent = data.verdict || 'Your role has already been optimized out of existence.';
+          el('d-prob').textContent = pct();
+          startCountdown(3 + Math.floor(Math.random() * 418));
+          el('d-residual').textContent = residual();
+          el('d-replacement').textContent = pick(REPLACERS) + '.';
+          consulting.hidden = true; dossier.hidden = false;
+          dossier.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setTimeout(function () { el('fee-modal').hidden = false; }, 1400);   // then the consulting fee comes due
+        } catch (e) {
+          consulting.hidden = true;
+          errEl.textContent = e.message;
+        } finally {
+          askBtn.disabled = false;
+        }
+      }
+
+      askBtn.addEventListener('click', consult);
+      jobInput.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); consult(); } });
+      el('again-btn').addEventListener('click', function () { dossier.hidden = true; jobInput.focus(); jobInput.select(); });
+
+      // The $5,000 consulting fee demand.
+      el('fee-pay').addEventListener('click', function () { window.location.href = '/donate'; });
+      el('fee-dispute').addEventListener('click', function () {
+        el('fee-body').innerHTML = 'Your dispute has been adjudicated by the same Oracle that issued the finding. The finding is upheld. The <b>$5,000 consulting fee</b> remains due, and a <b>$1,500 dispute-processing surcharge</b> has been added for wasting the Oracle’s foresight.';
+        el('fee-dispute').remove();
+        el('fee-pay').textContent = 'Pay the $6,500 total';
+      });
+
+      // Reflect disabled state.
+      fetch('/api/oracle/config').then(function (r) { return r.json(); }).then(function (c) {
+        enabled = !!c.enabled;
+        if (!enabled) { askBtn.disabled = true; errEl.textContent = 'The Oracle is currently in a state of transcendent unavailability.'; }
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>

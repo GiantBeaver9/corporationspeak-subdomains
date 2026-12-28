@@ -1,26 +1,64 @@
 using System.Globalization;
 
-namespace CorporationSpeak.Web.Middleware;
+namespace CorporateSpeak.Middleware;
 
 public sealed class SubdomainAndCorporateHeadersMiddleware
 {
     private readonly RequestDelegate _next;
 
+    // Maps every subdomain of corporationspeak.com to its canonical path on the unified app.
+    // Visiting https://<sub >.corporationspeak.com/ transparently rewrites "/" to the target route
+    // while keeping /api, /hubs, /css, /js, and all static assets working on every host.
     private static readonly Dictionary<string, string> SubdomainMap = new(StringComparer.OrdinalIgnoreCase)
     {
+        // Subdomains Suite
+        ["hq"] = "/hq",
+        ["subdomains"] = "/hq",
+        ["greg"] = "/greg",
+        ["rock"] = "/greg",
+        ["nothing"] = "/nothing",
         ["faas"] = "/faas",
         ["friday"] = "/faas",
         ["status"] = "/status",
         ["enterprise"] = "/enterprise",
-        ["careers"] = "/careers",
-        ["jobs"] = "/careers",
+        ["careers"] = "/reject",
+        ["jobs"] = "/reject",
+        ["reject"] = "/reject",
         ["sync"] = "/sync",
         ["synergy"] = "/sync",
         ["hold"] = "/hold",
         ["support"] = "/hold",
         ["docs"] = "/docs",
-        ["nothing"] = "/nothing",
-        ["greg"] = "/greg"
+
+        // Classic CorporationSpeak Suite (all ~21 tools also reachable as dedicated subdomains)
+        ["email"] = "/email",
+        ["jira"] = "/jiraautomation",
+        ["jiraautomation"] = "/jiraautomation",
+        ["agile"] = "/jiraautomation",
+        ["flex"] = "/accomplishment",
+        ["accomplishment"] = "/accomplishment",
+        ["oracle"] = "/oracle",
+        ["agenda"] = "/agenda",
+        ["uncode"] = "/uncode",
+        ["meeting"] = "/meeting",
+        ["slogan"] = "/slogan",
+        ["slogans"] = "/slogan",
+        ["mfc"] = "/mfc",
+        ["fun"] = "/mfc",
+        ["broadcast"] = "/broadcast",
+        ["translate"] = "/translate",
+        ["translator"] = "/translate",
+        ["chart"] = "/chart",
+        ["dashboard"] = "/chart",
+        ["donate"] = "/donate",
+        ["invest"] = "/donate",
+        ["cancel"] = "/cancel",
+        ["consent"] = "/consent",
+        ["values"] = "/values",
+        ["glossary"] = "/glossary",
+        ["orgchart"] = "/orgchart",
+        ["contact"] = "/contact",
+        ["admin"] = "/admin"
     };
 
     public SubdomainAndCorporateHeadersMiddleware(RequestDelegate next)
@@ -46,8 +84,6 @@ public sealed class SubdomainAndCorporateHeadersMiddleware
             return Task.CompletedTask;
         });
 
-        // Subdomain routing: when visiting https://faas.corporationspeak.com/ (root path),
-        // transparently rewrite "/" to "/faas" while keeping /api, /hubs, /css, /js working everywhere.
         var host = context.Request.Host.Host;
         var path = context.Request.Path.Value ?? "/";
 

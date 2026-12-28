@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Agile DDoS</title>
+  <meta name="description" content="Feed it a 30-second task. Get back an Epic, inflated story points, and deranged acceptance criteria." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">AGILE DDoS</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/email">✉ Email</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>Turn a 30-second task into<br />a sprint's worth of ceremony.</h1>
+      <p class="email-sub">Describe something trivial. Our Senior AI Scrum Master will justify its salary.</p>
+    </section>
+
+    <div class="email-card jira-card">
+      <label class="email-label" for="task">The task (keep it trivial)</label>
+      <input type="text" id="task" maxlength="200" placeholder="e.g. Change the 'Submit' button from gray to blue." />
+
+      <div class="jira-controls">
+        <label class="jira-slider">
+          <span>Story-point inflation: <b id="sp-value">11.500</b></span>
+          <input type="range" id="story-points" min="-100" max="100" step="0.001" value="11.5" />
+          <span class="jira-fib" id="sp-scale">precision agile — exact decimals only, never round numbers</span>
+        </label>
+
+        <label class="jira-toggle">
+          <input type="checkbox" id="blockers" checked />
+          <span>Invent cross-team <b>blockers</b></span>
+        </label>
+
+        <label class="jira-toggle">
+          <input type="checkbox" id="stakeholders" checked />
+          <span>Require <b>3 VP sign-offs</b></span>
+        </label>
+      </div>
+
+      <button id="generate-btn" class="btn primary email-translate">Groom the backlog&nbsp;⚙️</button>
+      <p class="error" id="jira-error" role="alert"></p>
+    </div>
+
+    <article class="jira-output" id="output" hidden>
+      <div class="jira-head"><span class="jira-key" id="jira-key">CS-1</span><span class="jira-type">Epic</span></div>
+      <div class="jira-body" id="jira-body"></div>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Re-groom</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- Fibonacci is forbidden. Selecting one triggers a violent quake + this shaming modal. -->
+  <div class="mfc-modal" id="fib-modal" hidden>
+    <div class="mfc-modal-box">
+      <h3>⚠ Story Point Architecture Violation</h3>
+      <p>The ticketing point system you have elected is incompatible with corporate synergies. Please realign yourself and choose the correct story point architecture.</p>
+      <div class="mfc-modal-actions">
+        <button class="btn primary" id="fib-ok">I am sorry for my insolence</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+
+  <script src="/jiraautomation.js?v=2"></script>
+</body>
+</html>

@@ -1,176 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CorporationSpeak Holdings, Inc. — Enterprise-grade zero-value microservices, Friday as a Service, Status Page for Nothing, and Instant Rejection Infrastructure.">
-  <title>CorporationSpeak Holdings, Inc. — Zero Value at Web Scale</title>
-  <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/corp.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — The Meeting That Never Ends</title>
+  <meta name="description" content="Two AI middle managers sync forever, agree enthusiastically, and decide absolutely nothing." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
 </head>
-<body>
-  <div id="corp-header"></div>
+<body class="app-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill" id="live-pill">LIVE SYNC</span>
+    </div>
+    <div class="header-meta">
+      <span class="topic-label" id="topic-label"></span>
+      <a class="email-cta" href="/email" title="Corporate email translator">✉ Email Translator</a>
+      <a class="email-cta" href="/jiraautomation" title="Agile ticket inflator">⚙️ Agile DDoS</a>
+      <a class="email-cta" href="/accomplishment" title="Bullshit accomplishment generator">🏆 Flex</a>
+      <a class="email-cta" href="/agenda" title="Meeting agenda generator">🕳️ Sync-Hole</a>
+      <a class="email-cta" href="/uncode" title="Enterprise code obfuscator">🏛️ Job Security</a>
+      <a class="email-cta" href="/meeting" title="Bad meeting generator">📅 Bad Meeting</a>
+      <a class="email-cta" href="/slogan" title="Corporate slogan engine">🎰 Slogans</a>
+      <a class="email-cta" href="/mfc" title="Mandatory Fun Committee">🎉 Mandatory Fun</a>
+      <a class="email-cta" href="/broadcast" title="Company-wide broadcast engine">📣 Broadcast</a>
+      <a class="email-cta" href="/translate" title="Corporate bullshit translator">🔤 Translator</a>
+      <a class="email-cta" href="/chart" title="Deceptive executive dashboard">📈 Dashboard</a>
+      <a class="email-cta" href="/donate" title="The Zero-Equity Guarantee">💸 Invest</a>
+      <a class="email-cta" href="/cancel" title="Cancel your subscription (good luck)">🪤 Cancel Plan</a>
+      <a class="email-cta" href="/glossary" title="The corporate glossary">📖 Glossary</a>
+      <a class="email-cta" href="/orgchart" title="The reporting hierarchy">🏢 Org Chart</a>
+      <a class="email-cta" href="/careers" title="Careers & core values">🧑‍💼 Careers</a>
+      <a class="email-cta" href="/contact" title="Contact us (into the void)">📇 Contact</a>
+      <a class="email-cta" href="/hq" title="All CorporationSpeak subdomains">🌐 Subdomains HQ</a>
+      <a class="email-cta" href="/faas" title="Friday as a Service">📆 Friday aaS</a>
+      <a class="email-cta" href="/greg" title="Protect Greg the pet rock">🪨 Protect Greg</a>
+      <a class="email-cta" href="/nothing" title="Most Pointless App">⭕ Nothing</a>
+      <a class="email-cta" href="/status" title="Status page for nothing">🟢 Status</a>
+      <a class="email-cta" href="/enterprise" title="Nothing Enterprise licensing">💼 Enterprise</a>
+      <a class="email-cta" href="/reject" title="1.45s instant rejection portal">🚫 Instant Reject</a>
+      <a class="email-cta" href="/sync" title="Real-time SignalR synergy war room">⚡ Synergy</a>
+      <a class="email-cta" href="/hold" title="Infinite support hold queue">☎️ Hold Queue</a>
+      <a class="email-cta" href="/docs" title="Nothing API & FaaS docs">📜 API Docs</a>
+      <a class="calibrate-link" href="/admin" title="Calibrate the models">Calibrate</a>
+    </div>
+  </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <p class="eyebrow">CorporationSpeak Holdings, Inc. &middot; Q4 Shareholder Alignment Portal</p>
-      <h1>Enterprise software that achieves <em>literally nothing</em>.</h1>
-      <p class="hero-sub">
-        Built on Microsoft IIS, ASP.NET Core, and unshakeable middle-management conviction.
-        Explore our flagship zero-value portfolio — from <strong>Friday as a Service</strong> (which spams your webhook all week and refuses to let you unsubscribe until Friday) to real-time <strong>HTTP 600 Unsynergistic</strong> telemetry.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/faas">Launch Friday as a Service</a>
-        <a class="btn btn-secondary" href="/status">View Nothing Status Page</a>
-        <a class="btn btn-secondary" href="/sync">Join Global All-Hands</a>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="kpi-heading">
-      <div class="section-head">
-        <h2 id="kpi-heading">Live Executive Telemetry</h2>
-        <p class="mono" id="hq-friday-pill">Checking global Friday alignment...</p>
-      </div>
-      <div class="grid-4">
-        <div class="stat-box">
-          <span class="stat-label">Non-Friday Webhooks Fired</span>
-          <strong class="stat-value is-red mono" id="stat-nonfri">—</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Unsubs Trapped Until Friday</span>
-          <strong class="stat-value mono" id="stat-trapped">—</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Global Synergy Clicks</span>
-          <strong class="stat-value mono" id="stat-synergy">—</strong>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Total Value Delivered</span>
-          <strong class="stat-value is-green mono">$0.00</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="portfolio-heading">
-      <div class="section-head">
-        <h2 id="portfolio-heading">The CorporationSpeak Product Suite</h2>
-        <p>Every subdomain maps directly to our single SmarterASP deployment.</p>
-      </div>
-
-      <div class="grid-3">
-        <article class="card">
-          <span class="badge badge-danger">Flagship &middot; faas.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Friday as a Service (FaaS)</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Register a webhook. It alerts you <strong>exactly once</strong> when it's Friday — and relentlessly spams you that it is NOT Friday the other 6 days. Unsubscribes are only processed on Friday.
-          </p>
-          <a class="btn btn-primary btn-sm" href="/faas">Open FaaS Console</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-ok">Live Probe &middot; status.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Status Page for Nothing</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Real-time raw-HTTP monitoring of <code>nothing.corporationspeak.com</code> and <code>nothingapi</code> (verifying <code>204</code>, <code>100 Continue + TCP RST</code>, and <code>600 Unsynergistic</code>).
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/status">Inspect Uptime</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-warn">Revenue Zero &middot; enterprise.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Nothing Enterprise™</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Mint a real HMAC-SHA256 license key for \$299/seat/mo of dedicated single-tenant nothing. Activating unlocks the exact same nothing plus a gold header badge.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/enterprise">Mint License Key</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-neutral">Talent Ops &middot; careers.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Instant Rejection Portal</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Apply for <em>SVP of Nothing</em> or <em>Staff Non-Friday Reliability Engineer</em>. Our ATS deliberates for 1.45 seconds and generates a deeply polite, personalized rejection letter.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/careers">Get Rejected Now</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-danger">Live SignalR &middot; sync.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">All-Hands Synergy Board</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Real-time SignalR buzzword war room. Mash <strong>Circle Back</strong>, <strong>Boil the Ocean</strong>, and <strong>Per My Last Email</strong> with strangers to pump an arbitrary Q4 Alignment Index.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/sync">Enter War Room</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-warn">Support &middot; hold.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Infinite Support Hold Queue</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Start at queue position #4. Tick down to #1. Get bumped back to #3 by a Platinum Synergy VIP while listening to synthesized corporate hold music.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/hold">Wait Forever</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-neutral">Developers &middot; docs.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Nothing API &amp; FaaS Docs</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Over-engineered SDK docs for <code>nothingapi.corporationspeak.com</code> (v1, v2, and the <code>SYNERGIZE</code> verb) with a live raw-HTTP playground.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/docs">Read the Docs</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-ok">Origin &middot; nothing.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Most Pointless App</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            The original masterpiece that started it all at <code>nothing.corporationspeak.com</code> — a button that does nothing, a rock to stare at, and a progress bar that never finishes.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/nothing">Open Nothing App</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-warn">People &amp; Rocks &middot; greg.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Protect Greg</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            Greg is a rock on a pedestal at <code>greg.corporationspeak.com</code>. Hold the umbrella, feed and water him, throw wood on wood against wind, and never let the toast reach Greg.
-          </p>
-          <a class="btn btn-primary btn-sm" href="/greg">Protect Greg</a>
-        </article>
-
-        <article class="card">
-          <span class="badge badge-danger">Origin &middot; nothingapi.</span>
-          <h3 style="margin:0.7rem 0 0.4rem;font-weight:900;">Nothing API (Live)</h3>
-          <p style="margin:0 0 1rem;color:var(--muted);font-size:0.92rem;">
-            <code>HTTP 204</code> on v1, <code>HTTP 100 Continue + TCP RST</code> on v2, and <code>HTTP 600 Unsynergistic</code> everywhere else.
-          </p>
-          <a class="btn btn-secondary btn-sm" href="/docs#playground">Test in Playground</a>
-        </article>
-      </div>
-    </section>
+  <main class="transcript" id="transcript" aria-live="polite">
+    <div class="empty-state" id="empty-state">
+      <h2>Connecting to the meeting…</h2>
+      <p>Two middle managers are about to align on absolutely nothing.</p>
+    </div>
   </main>
 
-  <div id="corp-footer"></div>
+  <footer class="app-footer">
+    <span id="status" class="status">Joining…</span>
+    <span class="counter">Lines: <b id="turn-count">0</b></span>
+  </footer>
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
 
-  <script src="/js/corp.js"></script>
-  <script>
-    (async () => {
-      try {
-        const res = await fetch("/api/overview");
-        if (!res.ok) return;
-        const d = await res.json();
-        document.getElementById("stat-nonfri").textContent = d.faasNonFridaySpamSent.toLocaleString();
-        document.getElementById("stat-trapped").textContent = d.faasUnsubscribesTrappedUntilFriday.toLocaleString();
-        document.getElementById("stat-synergy").textContent = d.globalSynergyClicks.toLocaleString();
-        document.getElementById("hq-friday-pill").textContent = d.isFridayUtc
-          ? "UTC STATUS: IT IS FRIDAY (1x alert window active)"
-          : "UTC STATUS: NOT FRIDAY (non-Friday spam relays nominal)";
-      } catch {}
-    })();
-  </script>
+  <script src="/app.js?v=2"></script>
 </body>
 </html>

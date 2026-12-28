@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Human Verification — SynerGize™ Portal</title>
+  <link rel="stylesheet" href="/cancel-portal.css?v=1" />
+</head>
+<body>
+  <div class="rm-top">
+    <div class="rm-brand"><span class="dot"></span> SynerGize&trade; Account Portal</div>
+    <span class="rm-badge">Retention Checkpoint 3 of 5</span>
+    <span class="rm-acct">acct #CS-4471-Ω</span>
+  </div>
+  <div class="rm-crumbs"><a href="/cancel/downward-trajectories">Terms</a><span class="sep">›</span><span class="here">Human Verification</span></div>
+
+  <div class="rm-wrap">
+    <h1 class="rm-h1">Prove you are not a bot</h1>
+    <p class="rm-lead">Bots maliciously attempt to lower our recurring revenue. Complete both challenges to prove your humanity and your commitment to synergy.</p>
+
+    <div class="rm-captcha">
+      <div class="bar">Select all images containing <b>actionable deliverables</b>.</div>
+      <div class="rm-grid3" id="grid">
+        <div class="rm-tile">📋</div><div class="rm-tile">🧑‍💻</div><div class="rm-tile">📊</div>
+        <div class="rm-tile">🖊️</div><div class="rm-tile">👥</div><div class="rm-tile">💻</div>
+        <div class="rm-tile">📈</div><div class="rm-tile">🗒️</div><div class="rm-tile">🫱</div>
+      </div>
+
+      <p style="margin:18px 0 6px; font-size:0.88rem;">Type the correct response to: <b>"Hope this email finds you well."</b></p>
+      <input class="rm-field" id="reply" type="text" placeholder="Your professional reply…" autocomplete="off" />
+      <p class="rm-err" id="err"></p>
+
+      <div class="rm-row" style="margin-top:8px;">
+        <button class="rm-btn primary" id="verify">Verify Humanity</button>
+        <a class="rm-btn danger-ghost" href="/cancel/faq">I forgot why I'm here</a>
+      </div>
+    </div>
+
+    <p class="rm-fineprint">Verification is rate-limited to protect our revenue. Repeated failures may route you to a <a class="rm-hidden-link" href="/cancel/retention-specialist">Retention Specialist</a>.</p>
+  </div>
+
+  <script>
+    (function () {
+      var grid = document.getElementById('grid');
+      grid.addEventListener('click', function (e) {
+        var t = e.target.closest('.rm-tile'); if (t) t.classList.toggle('sel');
+      });
+      var reply = document.getElementById('reply');
+      var err = document.getElementById('err');
+      var REQUIRED = 'thanks, i am bandwidth-constrained but circling back';
+      function norm(s) { return s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!]+$/, ''); }
+      document.getElementById('verify').addEventListener('click', function () {
+        if (norm(reply.value) === REQUIRED.replace(/[.!]+$/, '')) {
+          location.href = '/cancel/interview';
+        } else {
+          err.textContent = 'Incorrect. The only acceptable reply is "Thanks, I am bandwidth-constrained but circling back." Resetting…';
+          reply.classList.add('shake');
+          setTimeout(function () { reply.classList.remove('shake'); reply.value = ''; err.textContent = ''; }, 1600);
+          // punish: also clear their image selections
+          [].forEach.call(grid.querySelectorAll('.sel'), function (n) { n.classList.remove('sel'); });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

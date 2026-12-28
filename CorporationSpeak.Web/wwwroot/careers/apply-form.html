@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anthropic scaling of human resource rejection</title>
+  <meta name="description" content="Manually re-type your entire resume into our broken proprietary form. Unlock each field. Certify everything. Scroll only." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <style>
+    .afx-scorebar { position: sticky; top: 0; z-index: 50; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .afx-score-num { font-size: 1.5rem; font-weight: 900; min-width: 150px; font-variant-numeric: tabular-nums; }
+    .afx-score-label { font-size: 0.8rem; color: var(--muted); }
+    .afx-score-track { flex: 1; min-width: 140px; height: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .afx-score-fill { height: 100%; width: 0; transition: width 0.25s ease, background 0.25s ease; }
+    .afx-score-num.afx-flashred { color: #ff2f2f; animation: afx-flash 0.55s steps(1) infinite; }
+    .afx-score-num.afx-flashgreen { color: #16e07a; animation: afx-flash 0.55s steps(1) infinite; font-size: 1rem; line-height: 1.15; }
+    @keyframes afx-flash { 50% { opacity: 0.12; } }
+
+    .afx-main { max-width: 720px; margin: 0 auto; padding: 4vh 20px 60vh; }
+    .afx-pagetitle { text-align: center; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+    .afx-intro { color: var(--muted); line-height: 1.6; margin-bottom: 24vh; }
+    .afx-field { margin: 40vh 0; }
+    .afx-field:first-of-type { margin-top: 4vh; }
+    .afx-label { display: block; font-weight: 800; font-size: 1.15rem; margin-bottom: 4px; }
+    .afx-sub { color: var(--muted); font-size: 0.85rem; margin: 0 0 12px; }
+    .afx-ack { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; margin: 0 0 14px;
+      padding: 12px 14px; border: 1px dashed var(--danger); border-radius: 10px; font-size: 0.85rem; color: var(--danger); line-height: 1.45; }
+    .afx-ack.done { border-style: solid; border-color: var(--accent-2); color: var(--accent-2); }
+    .afx-ack input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--accent-2); }
+    .afx-locked { opacity: 0.4; }
+    .afx-input, .afx-select, .afx-textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 13px 15px; font-size: 1rem; font-family: inherit; }
+    .afx-input:disabled, .afx-select:disabled, .afx-textarea:disabled { cursor: not-allowed; }
+    .afx-input:focus, .afx-select:focus, .afx-textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .afx-textarea { resize: vertical; min-height: 120px; }
+    .afx-hint { font-size: 0.82rem; margin-top: 6px; min-height: 1.1em; color: var(--muted); }
+    .afx-hint.bad { color: var(--danger); font-weight: 700; }
+    .afx-hint.good { color: var(--accent-2); }
+    .afx-delta { color: #ff5a5a; font-weight: 800; font-size: 0.85rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .afx-redflag { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-weight: 700; font-size: 0.86rem;
+      background: color-mix(in srgb, var(--danger) 16%, transparent); border: 1px solid var(--danger); color: var(--danger); }
+
+    .afx-emprole { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18vh; }
+    .afx-row3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; align-items: end; margin-bottom: 16px; }
+    .afx-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14vh; }
+    .afx-row3 .afx-label, .afx-row2 .afx-label { font-size: 0.9rem; }
+    .afx-resp { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; margin-bottom: 8px; }
+    .afx-resp label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+    .afx-resps-title { font-size: 0.82rem; color: var(--muted); margin: 6px 0 8px; }
+    .afx-shake { animation: cs-quake 0.5s cubic-bezier(0.36,0.07,0.19,0.97); border-color: var(--danger) !important; }
+    .afx-zipwrap { margin-bottom: 16px; }
+    .afx-input.afx-zip-bad { border-color: #ff2f2f !important; color: #ff5555 !important; background: rgba(255,47,47,0.10) !important; font-weight: 800; }
+    .afx-zip-msg { margin-top: 7px; color: #ff2f2f; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; animation: afx-flash 0.6s steps(1) infinite; }
+    .btn.afx-mini { padding: 8px 12px; font-size: 0.85rem; }
+
+    .afx-chiprow { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .afx-chip { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-elev); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; }
+    .afx-chip.bad { border-color: var(--danger); } .afx-chip.good { border-color: var(--accent-2); }
+    .afx-chip .d { color: #ff5a5a; font-weight: 800; font-size: 0.76rem; }
+    .afx-chip button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0; }
+
+    .afx-certs { margin: 24vh 0 0; }
+    .afx-cert { display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; background: var(--bg-elev);
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 20px; line-height: 1.5; }
+    .afx-cert.checked { border-color: var(--accent-2); } .afx-cert.pending { border-color: var(--danger); }
+    .afx-cert input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent-2); }
+
+    .afx-reject { display: block; width: 100%; margin: 40px 0 10px; text-align: left; line-height: 1.5; background: transparent;
+      border: 1px dashed var(--border); color: var(--muted); border-radius: 10px; padding: 16px 18px; cursor: pointer; font-size: 0.92rem; }
+    .afx-reject:hover { border-color: var(--danger); color: var(--danger); }
+    .afx-submit { width: 100%; margin-top: 14px; }
+
+    .afx-modal { position: fixed; inset: 0; z-index: 100; background: rgba(3,7,16,0.85); display: grid; place-items: center; padding: 20px; }
+    .afx-modal-box { width: min(560px, 100%); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; padding: 26px; text-align: center; box-shadow: 0 30px 90px rgba(0,0,0,0.6); }
+    .afx-modal-box h3 { margin: 0 0 12px; font-size: 1.25rem; text-wrap: balance; }
+    .afx-modal-box p { color: var(--muted); margin: 0 0 18px; line-height: 1.5; }
+    .afx-modal-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    @media (max-width: 560px) { .afx-row2, .afx-row3 { grid-template-columns: 1fr; } }
+
+    /* Flyover-state grayscale despair */
+    body.afx-flyover { filter: grayscale(1) contrast(0.92) brightness(0.82); transition: filter 0.6s ease; }
+    .afx-flyover-warn { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #26262a; border: 1px solid #555; color: #b9b9b9; font-weight: 700; font-size: 0.86rem; animation: afx-flash 1.1s steps(1) infinite; }
+
+    /* Runic password */
+    .afx-runes { margin-top: 8px; font-size: 1.05rem; letter-spacing: 3px; color: var(--muted); }
+
+    /* 45-box manual work history */
+    .afx-45grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .afx-45grid .afx-input { padding: 8px 10px; font-size: 0.85rem; }
+    @media (max-width: 640px) { .afx-45grid { grid-template-columns: 1fr; } }
+
+    /* Automated competence scan */
+    .afx-scan { border: 1px solid var(--border); border-radius: 12px; padding: 4px 16px; background: var(--bg-elev); }
+    .afx-scan .row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .afx-scan .row:last-child { border-bottom: none; }
+    .afx-scan .neg { color: #ff5a5a; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .afx-scan .pos { color: var(--accent-2); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .afx-flightrisk { margin-top: 12px; padding: 11px 13px; border-radius: 8px; font-weight: 800; font-size: 0.88rem;
+      background: color-mix(in srgb, var(--danger) 18%, transparent); border: 1px solid var(--danger); color: var(--danger); animation: afx-flash 0.7s steps(1) infinite; }
+
+    /* Cognitive Fluidity Assessment modal chain */
+    .afx-assess-q { font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
+    .afx-assess-opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 13px 15px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 0.95rem; }
+    .afx-assess-opt:hover { border-color: var(--accent); }
+    .afx-assess-timer { font-size: 0.8rem; color: var(--danger); margin-top: 12px; }
+  </style>
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand"><span class="brand-mark">◈</span><strong>CorporateSpeak&trade;</strong><span class="pill">APPLICATION · STEP 2 OF ∞</span></div>
+    <div class="header-meta"><a class="calibrate-link" href="/careers">← Careers</a></div>
+  </header>
+
+  <div class="afx-scorebar">
+    <div class="afx-score-num" id="score-num">93.194</div>
+    <div>
+      <div class="afx-score-label">BIOLOGICAL COMPUTE ENGINE SYNERGY SCORE</div>
+      <div class="afx-score-label" id="score-word">Baseline synergy established</div>
+    </div>
+    <div class="afx-score-track"><div class="afx-score-fill" id="score-fill"></div></div>
+  </div>
+
+  <main class="afx-main">
+    <p class="afx-pagetitle">Anthropic scaling of human resource rejection</p>
+    <p class="afx-intro">You uploaded a resume. We will not read it. Please re-type every piece of it below, via manual keystroke entry. <b>Paste is disabled.</b> <b>Each field is locked until you individually acknowledge its instruction.</b> Single-scroll form — no pages, no progress bar. Your Biological Compute Engine Synergy Score begins at <b>93.194</b> and is unbounded. <b>🔒 We retain your resume indefinitely, for reasons we will not disclose.</b></p>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Create Your Application Account <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">You must create an account to apply. Your password must contain <b>one uppercase letter</b>, <b>one number</b>, <b>one ancient runic symbol</b>, and <b>cannot be a password you have used in a past life</b>.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge the runic password requirement and the past-life uniqueness constraint.</span></label>
+      <input class="afx-input" id="acct-user" type="text" data-nopaste placeholder="Desired username" style="margin-bottom:10px" />
+      <input class="afx-input" id="acct-pass" type="text" data-nopaste placeholder="Password (uppercase + number + a runic symbol, e.g. ᚠ)" />
+      <div class="afx-runes">Approved runes: ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ</div>
+      <div class="afx-hint" id="acct-hint">Password does not yet meet runic standards.</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Home ZIP Code &amp; Relocation <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">We only align with biological compute engines in proximity to artisanal oat milk. Enter your home ZIP code, then declare your relocation posture.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that my geographic coordinates will be assessed for cultural fit.</span></label>
+      <input class="afx-input" id="home-zip" type="text" inputmode="numeric" maxlength="5" data-nopaste placeholder="5-digit home ZIP code" />
+      <div class="afx-hint" id="home-zip-hint"></div>
+      <div class="afx-flyover-warn" id="flyover-warn" hidden>Warning: Insufficient proximity to artisanal oat milk detected. Assessing cultural fit…</div>
+      <div style="margin-top:16px;">
+        <label class="afx-label" style="font-size:1rem;">Are you willing to relocate?</label>
+        <label style="display:flex; gap:9px; align-items:center; margin-top:9px; font-size:0.95rem;"><input type="radio" name="relo" id="relo-yes" value="yes" style="width:18px;height:18px;" /> Yes</label>
+        <label style="display:flex; gap:9px; align-items:center; margin-top:7px; font-size:0.95rem;"><input type="radio" name="relo" id="relo-no" value="no" style="width:18px;height:18px;" /> No</label>
+      </div>
+      <div class="afx-delta" id="home-zip-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Dream Work Location <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Where do you dream of working? Only fully holistically synergized biological compute engines dream of exactly one place.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that my aspirational geography reflects my alignment with the company vision.</span></label>
+      <input class="afx-input" id="dream-loc" type="text" data-nopaste placeholder="Your dream work location" />
+      <div class="afx-hint" id="dream-loc-hint"></div>
+      <div class="afx-delta" id="dream-loc-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Full Legal Name <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Longer names indicate deeper synergy. Names under 20 characters are penalized.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that longer names indicate deeper synergy, and that names under 20 characters are penalized.</span></label>
+      <input class="afx-input" id="name" type="text" data-nopaste placeholder="Type your full, ideally very long, legal name." />
+      <div class="afx-delta" id="name-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Total Years of Experience <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Minimum 50. We only align with deeply seasoned stakeholders.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge the fifty (50) year minimum experience requirement.</span></label>
+      <input class="afx-input" id="years" type="number" min="0" placeholder="e.g. 50, 60, 74…" />
+      <div class="afx-hint" id="years-hint"></div>
+      <div class="afx-delta" id="years-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Employment History <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Enter each role with start/end dates and <b>exactly 10 responsibilities</b>, each marked as aligning (or not) with our synergistic vision. Any date gap will be interrogated.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that each role requires dates and exactly ten (10) responsibilities, each individually marked for alignment.</span></label>
+      <div id="emp"></div>
+      <button class="btn afx-mini" id="add-emp" type="button">+ Add another role (also requires 10 responsibilities)</button>
+      <div class="afx-delta" id="emp-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Manual Work History Re-Entry <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Your uploaded PDF has been discarded, unread. Re-type your complete work history across the <b>45 fields</b> below. All are required. None may be left blank. Paste is disabled.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that all forty-five (45) work-history fields are mandatory and must be typed via manual keystroke entry.</span></label>
+      <div class="afx-45grid" id="grid45"></div>
+      <div class="afx-hint" id="grid45-hint">0 / 45 fields completed.</div>
+    </div>
+
+    <!-- Cognitive Fluidity Assessment sits in the middle of the form, as mandated. -->
+    <div class="afx-field">
+      <label class="afx-label">Cognitive Fluidity Assessment <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">A mandatory <b>40-minute</b> assessment of your cognitive fluidity. Every question must be answered before you may submit. There are no correct answers — only alignment. <b>Only the most hyper-synergized biological compute engines will receive the best score.</b></p>
+      <button class="btn primary" id="assess-start" type="button">Begin Cognitive Fluidity Assessment</button>
+      <div class="afx-hint" id="assess-hint">Not started. Submission is blocked until the assessment is complete.</div>
+      <div class="afx-delta" id="assess-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Work Experience Narrative <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">This field requires <b>exactly 7 spaces</b>. Not 6. Not 8. Seven.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that this field must contain exactly seven (7) space characters.</span></label>
+      <textarea class="afx-textarea" id="work" data-nopaste placeholder="Describe your continuous, gapless career using exactly seven (7) space characters."></textarea>
+      <div class="afx-hint" id="work-hint">Spaces detected: 0 / exactly 7 required.</div>
+      <div class="afx-redflag" id="work-flag" hidden>⚠ RED FLAG DETECTED: employment-gap terminology.</div>
+      <div class="afx-delta" id="work-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Manga Company Experience <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">List every manga company at which you have held a role. <b>No manga companies is a scoring penalty.</b></p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that a lack of manga company experience is a scoring penalty.</span></label>
+      <input class="afx-input" id="manga" type="text" data-nopaste placeholder="e.g. Shueisha, Kodansha, Shogakukan…" />
+      <div class="afx-hint" id="manga-hint"></div>
+      <div class="afx-delta" id="manga-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Education <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Soft degrees are cherished. Hard/hard-science/non-degree/under-a-master's are "dangerously competent." A <b>PhD</b> changes everything. No "N/A".</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that competence is a liability and that a PhD will be escalated for behavioral alignment.</span></label>
+      <div id="edu"></div>
+      <button class="btn afx-mini" id="add-edu" type="button">+ Add another degree (mandatory)</button>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Outside Interests <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub">Add as many as possible. Any interest that is <b>not</b> a corporate value actively <b>removes</b> synergy points.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge that any non-corporate interest actively removes synergy points.</span></label>
+      <div class="afx-chiprow" id="chips"></div>
+      <div style="display:flex; gap:8px;">
+        <input class="afx-input" id="interest" type="text" placeholder="e.g. Synergizing · Aligning · (or, tragically, 'hiking')" />
+        <button class="btn afx-mini" id="add-interest" type="button">Add</button>
+      </div>
+      <div class="afx-delta" id="interest-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field" data-lock>
+      <label class="afx-label">Synergy Statement <span style="color:var(--danger)">*</span></label>
+      <p class="afx-sub"><b>Minimum 10,000 characters.</b> Each <b>word</b> that is corporate speak (synergy, alignment, next level, and the like) adds <b>+0.001</b>. Every other token — and every excess space — subtracts <b>−0.005</b>. Words must be separated by spaces, or the parser cannot align you.</p>
+      <label class="afx-ack"><input type="checkbox" class="afx-unlock" /><span>I acknowledge the ten-thousand (10,000) character minimum and that only fully holistically synergized biological compute engines will achieve the top score.</span></label>
+      <textarea class="afx-textarea" id="statement" data-nopaste style="min-height:240px" placeholder="Synergy alignment synergy next level alignment synergy paradigm holistic bandwidth… (keep going — 10,000 characters, spaces required)"></textarea>
+      <div class="afx-hint" id="statement-hint">0 / 10,000 characters. 0 words parsed.</div>
+      <div class="afx-delta" id="statement-delta">+0.0</div>
+    </div>
+
+    <div class="afx-field">
+      <label class="afx-label">Automated Competence Scan</label>
+      <p class="afx-sub">Our system continuously scans everything you type for signs that <b>actual work gets done</b>. Quantified metrics, execution verbs, and other attachments to reality are penalized. Vague, passive, ideologically-adjacent involvement is rewarded.</p>
+      <div class="afx-scan" id="scan">
+        <div class="row"><span>Quantified metrics detected (numbers — a dangerous attachment to reality)</span><span class="neg" id="scan-metrics">0 · +0.0</span></div>
+        <div class="row"><span>Execution verbs (built, created, coded, launched, resolved…)</span><span class="neg" id="scan-exec">0 · +0.0</span></div>
+        <div class="row"><span>Passive-synergy phrases (“facilitated discussions around…”)</span><span class="pos" id="scan-passive">0 · +0.0</span></div>
+        <div class="row"><span><b>Net competence adjustment</b></span><span class="neg" id="scan-net">+0.0</span></div>
+      </div>
+      <div class="afx-flightrisk" id="flightrisk" hidden>⚠ HIGH FLIGHT RISK: execution-oriented language detected. This biological compute engine exhibits a demonstrated capacity to accomplish things and may leave to do so elsewhere.</div>
+    </div>
+
+    <section class="afx-certs">
+      <label class="afx-label">Mandatory Certifications</label>
+      <p class="afx-sub">Every item must be individually certified. There is no "certify all."</p>
+      <div id="certlist"></div>
+    </section>
+
+    <button type="button" class="afx-reject" id="reject-btn">I'm sorry, this role and experience does not fully align with company synergistic alignment and provides a minimalistic vision alignment and actively harms my experience and potentiality.</button>
+
+    <button class="btn primary email-translate afx-submit" id="submit-app">Submit Application for Cross-Functional Review</button>
+    <p class="afx-hint" id="submit-hint"></p>
+  </main>
+
+  <div class="afx-modal" id="exp-modal" hidden>
+    <div class="afx-modal-box">
+      <h3>Are you sure you synergize enough without deep alignment of experience?</h3>
+      <p>Our data indicates that fewer than 50 years of experience correlates with a lack of load-bearing cognitive alignment.</p>
+      <div class="afx-modal-actions"><button class="btn primary" id="exp-ok">I will acquire more decades of experience</button></div>
+    </div>
+  </div>
+
+  <div class="afx-modal" id="gap-modal" hidden>
+    <div class="afx-modal-box">
+      <h3>Are you sure you synergize fully if you have such a large career gap?</h3>
+      <p>A discontinuity has been detected between your employment dates. Gaps suggest a lapse in load-bearing alignment.</p>
+      <div class="afx-modal-actions"><button class="btn primary" id="gap-ok">The gap was, in fact, a synergy sabbatical</button></div>
+    </div>
+  </div>
+
+  <!-- Internship offer — shown whenever a DO NOT HIRE determination is reached. -->
+  <div class="afx-modal" id="intern-modal" hidden>
+    <div class="afx-modal-box">
+      <h3>It appears you lack the holistic synergies to work for us.</h3>
+      <p>Would you consider an internship where you could acquire said synergies? This role starts at a payment (to the company) of <b>$2,000 a month</b>, with increases with performance.</p>
+      <div class="afx-modal-actions">
+        <button class="btn primary" id="intern-accept">Accept</button>
+        <button class="btn" id="intern-synergize">LET ME SYNERGIZE</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="afx-modal" id="relo-modal" hidden>
+    <div class="afx-modal-box">
+      <h3>Application Rejected</h3>
+      <p id="relo-reason"></p>
+      <div class="afx-modal-actions"><button class="btn primary" id="relo-ok">I accept this contradiction</button></div>
+    </div>
+  </div>
+
+  <div class="afx-modal" id="verdict-modal" hidden>
+    <div class="afx-modal-box">
+      <h3 id="verdict-title"></h3>
+      <p id="verdict-body"></p>
+      <div class="afx-modal-actions"><button class="btn primary" id="verdict-ok">Acknowledge</button></div>
+    </div>
+  </div>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script src="/careers-conscript.js?v=2"></script>
+  <script>
+    (function () {
+      var BASE = 93.194, doNotHire = false, mangaTouched = false, nameTouched = false;
+      function fmt(d) { return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1); }
+      // ZIP-3 prefixes for the only geographies HR recognizes as synergistic. Everything else is a
+      // "WAS THIS ROLE UNSYNERGIZABLE?" red flag. (Bay Area/Silicon Valley, Seattle/Bellevue,
+      // NYC/Brooklyn, Austin, Boston/Cambridge.)
+      var TECH_HUBS = new Set([
+        '940', '941', '943', '944', '945', '947', '949', '950', '951',
+        '980', '981',
+        '100', '101', '102', '103', '104', '111', '112',
+        '786', '787',
+        '021', '022'
+      ]);
+      var el = function (id) { return document.getElementById(id); };
+
+      var EDU = [
+        { v: '', label: '— Select degree & level (required) —', cat: '', delta: 0 },
+        { v: 'phd', label: 'PhD / Doctorate (any field)', cat: 'phd', delta: 120 },
+        { v: 'mba', label: 'MBA', cat: 'soft', delta: 32 },
+        { v: 'ma-psych', label: "Master's — Psychology", cat: 'soft', delta: 42 },
+        { v: 'ma-soc', label: "Master's — Sociology", cat: 'soft', delta: 34 },
+        { v: 'ma-comm', label: "Master's — Communications / Media", cat: 'soft', delta: 28 },
+        { v: 'ma-phil', label: "Master's — Philosophy / Liberal Arts", cat: 'soft', delta: 26 },
+        { v: 'ma-lead', label: "Master's — Leadership / Org. Dynamics", cat: 'soft', delta: 30 },
+        { v: 'ms-hard', label: "Master's — Engineering / CompSci / Physics", cat: 'hard', delta: -38 },
+        { v: 'ms-fin', label: "Master's — Accounting / Finance", cat: 'hard', delta: -46 },
+        { v: 'bs-any', label: "Bachelor's — any field (under a master's)", cat: 'under', delta: -26 },
+        { v: 'assoc', label: 'Associate Degree', cat: 'under', delta: -22 },
+        { v: 'hs', label: 'High School', cat: 'under', delta: -20 },
+        { v: 'boot', label: 'Bootcamp / Self-Taught / No Degree', cat: 'nondegree', delta: -30 },
+        { v: 'acct', label: 'Accounting (any level)', cat: 'hard', delta: -50 }
+      ];
+      function eduInfo(v) { for (var i = 0; i < EDU.length; i++) if (EDU[i].v === v) return EDU[i]; return EDU[0]; }
+
+      var CERTS = [
+        { pts: 11.7, text: 'I acknowledge that paste has been disabled for my security, and I consent to typing everything via manual keystroke entry.' },
+        { pts: 7.4, text: 'I acknowledge this is a single-scroll form with no pages, no progress indicator, and no visible end.' },
+        { pts: 9.9, text: 'I certify that my Work Experience field contains exactly seven (7) space characters. Not six. Not eight.' },
+        { pts: 13.1, text: 'I certify that I have never been unemployed, on a break, between roles, gapped, furloughed, or otherwise idle.' },
+        { pts: 15.3, text: 'I certify that I possess at least fifty (50) years of continuous, load-bearing professional experience.' },
+        { pts: 12.6, text: 'I certify that my degree is sufficiently unfalsifiable, and I understand Psychology is strongly preferred.' },
+        { pts: 19.4, text: 'I hereby certify that this experience fully synergizes with the company’s holistic vision.' },
+        { pts: 8.8, text: 'I waive any expectation of compensation within known biological-compute-engine salary ranges.' },
+        { pts: 6.2, text: 'I acknowledge that no human will read my resume, which I have already uploaded and will now re-type.' },
+        { pts: 10.5, text: 'I certify that I will answer Slack messages on Sundays as a voluntary expression of joy.' }
+      ];
+
+      var BUZZ = ['synerg', 'align', 'optimiz', 'ideat', 'leverag', 'strateg', 'network', 'pivot', 'scal', 'disrupt', 'bandwidth', 'paradigm', 'holistic', 'stakeholder', 'agile', 'kpi', 'roi', 'growth', 'ecosystem', 'innovat', 'proactiv', 'thought leader', 'circle back', 'deep dive', 'value add', 'value-add', 'streamlin', 'empower', 'ownership', 'grind', 'hustle', 'next', 'level', 'core competenc', 'low-hanging', 'move the needle', 'north star', 'north-star', 'best practice', 'best-in-class', 'mission critical', 'mission-critical', 'onboard', 'seamless', 'robust', 'cadence', 'runway'];
+
+      var els = {
+        name: el('name'), nameDelta: el('name-delta'),
+        years: el('years'), yearsHint: el('years-hint'), yearsDelta: el('years-delta'),
+        emp: el('emp'), addEmp: el('add-emp'), empDelta: el('emp-delta'),
+        work: el('work'), workHint: el('work-hint'), workFlag: el('work-flag'), workDelta: el('work-delta'),
+        manga: el('manga'), mangaHint: el('manga-hint'), mangaDelta: el('manga-delta'),
+        edu: el('edu'), addEdu: el('add-edu'),
+        chips: el('chips'), interest: el('interest'), addInterest: el('add-interest'), interestDelta: el('interest-delta'),
+        statement: el('statement'), statementHint: el('statement-hint'), statementDelta: el('statement-delta'),
+        acctUser: el('acct-user'), acctPass: el('acct-pass'), acctHint: el('acct-hint'),
+        homeZip: el('home-zip'), homeZipHint: el('home-zip-hint'), homeZipDelta: el('home-zip-delta'), flyoverWarn: el('flyover-warn'),
+        reloYes: el('relo-yes'), reloNo: el('relo-no'), reloModal: el('relo-modal'), reloReason: el('relo-reason'), reloOk: el('relo-ok'),
+        dreamLoc: el('dream-loc'), dreamLocHint: el('dream-loc-hint'), dreamLocDelta: el('dream-loc-delta'),
+        grid45: el('grid45'), grid45Hint: el('grid45-hint'),
+        assessStart: el('assess-start'), assessHint: el('assess-hint'), assessDelta: el('assess-delta'),
+        scanMetrics: el('scan-metrics'), scanExec: el('scan-exec'), scanPassive: el('scan-passive'), scanNet: el('scan-net'), flightRisk: el('flightrisk'),
+        certlist: el('certlist'),
+        reject: el('reject-btn'), submit: el('submit-app'), submitHint: el('submit-hint'),
+        scoreNum: el('score-num'), scoreWord: el('score-word'), scoreFill: el('score-fill'),
+        expModal: el('exp-modal'), expOk: el('exp-ok'),
+        gapModal: el('gap-modal'), gapOk: el('gap-ok'),
+        internModal: el('intern-modal'), internAccept: el('intern-accept'), internSynergize: el('intern-synergize'),
+        verdictModal: el('verdict-modal'), verdictTitle: el('verdict-title'), verdictBody: el('verdict-body'), verdictOk: el('verdict-ok'),
+      };
+      function noPaste(e) { e.addEventListener('paste', function (ev) { ev.preventDefault(); }); e.addEventListener('drop', function (ev) { ev.preventDefault(); }); }
+      noPaste(els.name); noPaste(els.work); noPaste(els.manga); noPaste(els.statement);
+      noPaste(els.acctUser); noPaste(els.acctPass); noPaste(els.homeZip); noPaste(els.dreamLoc);
+      els.dreamLoc.addEventListener('input', recompute);
+      function fmt3(d) { return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(3); }
+
+      // Synergy Statement scoring: split on spaces (spaces required — the parser operates on
+      // String.split). Each token that is corporate speak earns +0.001; every other token,
+      // including the empty tokens produced by excess spaces, costs −0.005.
+      function statementDelta(v) {
+        if (!v) return { d: 0, words: 0 };
+        var parts = v.split(' ');
+        var d = 0;
+        for (var i = 0; i < parts.length; i++) {
+          var w = parts[i].toLowerCase(), isBuzz = false;
+          for (var j = 0; j < BUZZ.length; j++) { if (w && w.indexOf(BUZZ[j]) >= 0) { isBuzz = true; break; } }
+          d += isBuzz ? 0.001 : -0.005;
+        }
+        return { d: d, words: parts.length };
+      }
+
+      // ================= Account creation: runic password + past-life uniqueness =================
+      var RUNES = /[ᚠ-᛿]/;   // the Runic Unicode block
+      var PAST_LIVES = ['password', 'password1', 'synergy', 'synergy1', 'letmein', 'admin', 'admin1', 'qwerty', 'alignment', 'corporate', 'oatmilk', '123456', 'welcome', 'changeme'];
+      function validatePass() {
+        var p = els.acctPass.value || '';
+        var okUpper = /[A-Z]/.test(p), okNum = /[0-9]/.test(p), okRune = RUNES.test(p);
+        var pastLife = PAST_LIVES.indexOf(p.toLowerCase()) >= 0;
+        var ok = okUpper && okNum && okRune && !pastLife && p.length > 0;
+        var need = [];
+        if (!okUpper) need.push('one uppercase letter');
+        if (!okNum) need.push('one number');
+        if (!okRune) need.push('one ancient runic symbol (e.g. ᚠ)');
+        if (pastLife) need.push('a password you have NOT used in a past life (our karmic records indicate you used this exact password in a previous incarnation)');
+        els.acctHint.textContent = ok
+          ? '✅ Password meets runic standards. Your past lives have been cross-referenced and cleared.'
+          : 'Password still requires: ' + need.join('; ') + '.';
+        els.acctHint.className = 'afx-hint ' + (ok ? 'good' : 'bad');
+        return ok;
+      }
+      els.acctPass.addEventListener('input', validatePass);
+      els.acctUser.addEventListener('input', function () {});
+
+      // ================= Home ZIP: Coastal-Elite allowlist + flyover grayscale + relocation =================
+      var COASTAL = ['94105', '94107', '94110', '94103', '94301', '78701', '78704', '11211', '11201', '11249', '10011', '10013', '10003', '98101', '98109', '98052', '02139', '02116', '90291'];
+      function isFlyover(z) {   // Ohio (43–45), Kansas (66–67), and adjacent flyover country
+        var p = z.slice(0, 2);
+        return ['43', '44', '45', '66', '67', '68', '57', '58', '59', '50', '52', '46', '47', '62', '63', '65'].indexOf(p) >= 0;
+      }
+      els.homeZip.addEventListener('input', function () {
+        var v = els.homeZip.value.replace(/\D/g, '').slice(0, 5); els.homeZip.value = v;
+        document.body.classList.remove('afx-flyover'); els.flyoverWarn.hidden = true;
+        if (v.length === 5) {
+          if (COASTAL.indexOf(v) >= 0) { els.homeZipHint.textContent = 'Coastal synergy confirmed. Proximity to artisanal oat milk verified.'; els.homeZipHint.className = 'afx-hint good'; }
+          else if (isFlyover(v)) { document.body.classList.add('afx-flyover'); els.flyoverWarn.hidden = false; els.homeZipHint.textContent = 'Non-coastal ZIP detected. Cultural fit assessment in progress.'; els.homeZipHint.className = 'afx-hint bad'; }
+          else { els.homeZipHint.textContent = 'ZIP not on the Coastal Elite allowlist.'; els.homeZipHint.className = 'afx-hint bad'; }
+        } else { els.homeZipHint.textContent = ''; els.homeZipHint.className = 'afx-hint'; }
+        recompute();
+      });
+      function reloReject(reason) { els.reloReason.textContent = reason + ' Your application cannot proceed. (You may, of course, continue filling out the form.)'; els.reloModal.hidden = false; recompute(); }
+      els.reloYes.addEventListener('change', function () { if (this.checked) reloReject('Lack of roots in a synergistic ecosystem.'); });
+      els.reloNo.addEventListener('change', function () { if (this.checked) reloReject('Inflexibility to operational pivots.'); });
+      els.reloOk.addEventListener('click', function () { els.reloModal.hidden = true; });
+
+      // ================= 45 blank manual work-history boxes =================
+      for (var g = 1; g <= 45; g++) {
+        var gi = document.createElement('input'); gi.type = 'text'; gi.className = 'afx-input afx-45box';
+        gi.placeholder = 'Work history field ' + g + ' / 45'; noPaste(gi);
+        gi.addEventListener('input', recompute);
+        els.grid45.appendChild(gi);
+      }
+
+      // ================= Automated Competence Scan =================
+      // Everything the biological compute engine types is scanned for evidence that real work happens.
+      var EXEC = /\b(built|build|created|create|coded|code|launched|launch|resolved|resolve|developed|develop|designed|design|implemented|implement|shipped|ship|delivered|deliver|engineered|engineer|fixed|automated|automate|architected|programmed|program|optimized|reduced|increased|grew|drove|founded|managed)\b/gi;
+      var METRIC = /(\$\s?\d[\d,]*(\.\d+)?|\b\d[\d,]*(\.\d+)?\s?(%|percent|k\b|m\b|million|billion|users|customers|clients|people|hours|days|weeks)|\bteam of \d+|\b\d[\d,]{2,}\b)/gi;
+      var PASSIVE = [
+        /facilitated discussions around/gi, /was adjacent to the deployment of/gi, /supported the ideological framework for/gi,
+        /participated in conversations about/gi, /held space for/gi, /provided visibility into/gi,
+        /was looped in(to)?/gi, /contributed to the alignment of/gi, /socialized the concept of/gi
+      ];
+      function competenceScan() {
+        var text = [els.name.value, els.work.value, els.statement.value, els.manga.value];
+        els.emp.querySelectorAll('.afx-resp-text').forEach(function (t) { text.push(t.value); });
+        els.grid45.querySelectorAll('.afx-45box').forEach(function (b) { text.push(b.value); });
+        var blob = text.join(' \n ');
+        var metrics = (blob.match(METRIC) || []).length;
+        var execs = (blob.match(EXEC) || []).length;
+        var passive = 0; PASSIVE.forEach(function (re) { passive += (blob.match(re) || []).length; });
+        return { metrics: metrics, execs: execs, passive: passive };
+      }
+
+      // ================= Cognitive Fluidity Assessment (mid-form modal chain) =================
+      var assessmentDone = false, assessmentPenalty = 0;
+      var ASSESS_Q = 40;
+      var ASSESS_PROMPTS = [
+        'When a deliverable is at risk, your instinct is to prioritize:',
+        'Which best describes your approach to cross-functional workstreams?',
+        'A stakeholder disagrees with a decision. You respond with:',
+        'Your greatest professional strength is best described as:',
+        'The ideal outcome of any meeting is:',
+        'When faced with ambiguity, you lean into:',
+        'Your personal brand is most closely associated with:',
+        'The purpose of a quarterly roadmap is to achieve:',
+        'When onboarding a new initiative, you first establish:',
+        'Your leadership philosophy centers on:'
+      ];
+      var ALIGN_OPTS = [
+        'Strategic Alignment', 'Holistic Alignment', 'Alignment-Forward Alignment', 'Aligned Alignment',
+        'Proactive Alignment', 'Cross-Functional Alignment', 'Synergistic Alignment', 'Alignment (Deeply)',
+        'Vertical Alignment', 'Horizontal Alignment', 'Radical Alignment', 'Alignment, but Agile'
+      ];
+      function pick4(n) {
+        var out = [];
+        for (var k = 0; k < 4; k++) out.push(ALIGN_OPTS[(n * 3 + k) % ALIGN_OPTS.length]);
+        return out;
+      }
+      function askQuestion(n) {
+        if (n > ASSESS_Q) { finishAssessment(); return; }
+        var modal = document.createElement('div'); modal.className = 'afx-modal';
+        var box = document.createElement('div'); box.className = 'afx-modal-box'; box.style.textAlign = 'left';
+        var q = document.createElement('div'); q.className = 'afx-assess-q'; q.textContent = 'Question ' + n + ' of ' + ASSESS_Q + ' · Cognitive Fluidity';
+        var h = document.createElement('h3'); h.textContent = ASSESS_PROMPTS[(n - 1) % ASSESS_PROMPTS.length];
+        box.appendChild(q); box.appendChild(h);
+        pick4(n).forEach(function (label) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'afx-assess-opt'; b.textContent = label;
+          b.addEventListener('click', function () {
+            assessmentPenalty -= (3 + (n % 5));   // every answer lowers the score, no matter which
+            if (modal.parentNode) modal.parentNode.removeChild(modal);
+            recompute();
+            askQuestion(n + 1);   // spawn the next question's modal
+          });
+          box.appendChild(b);
+        });
+        var t = document.createElement('div'); t.className = 'afx-assess-timer';
+        t.textContent = 'Estimated time remaining: ' + Math.max(1, ASSESS_Q - n) + ' minutes. Only the most hyper-synergized biological compute engines will receive the best score.';
+        box.appendChild(t);
+        modal.appendChild(box); document.body.appendChild(modal);
+      }
+      function finishAssessment() {
+        assessmentDone = true;
+        els.assessHint.textContent = 'Assessment complete. Your cognitive fluidity has been measured, and found wanting.';
+        els.assessHint.className = 'afx-hint bad';
+        els.assessStart.disabled = true; els.assessStart.textContent = 'Assessment Complete';
+        recompute();
+      }
+      els.assessStart.addEventListener('click', function () { if (!assessmentDone) askQuestion(1); });
+
+      // ---- Certifications ----
+      CERTS.forEach(function (c) {
+        var row = document.createElement('label'); row.className = 'afx-cert pending';
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.className = 'afx-certbox'; cb.dataset.pts = c.pts;
+        var body = document.createElement('div');
+        var t = document.createElement('span'); t.textContent = c.text;
+        var d = document.createElement('div'); d.className = 'afx-delta afx-cert-delta'; d.textContent = '+0.0';
+        body.appendChild(t); body.appendChild(d);
+        cb.addEventListener('change', function () { row.className = 'afx-cert ' + (cb.checked ? 'checked' : 'pending'); recompute(); });
+        row.appendChild(cb); row.appendChild(body); els.certlist.appendChild(row);
+      });
+
+      // ---- Employment roles (each with exactly 10 aligned responsibilities) ----
+      function empRole() {
+        var role = document.createElement('div'); role.className = 'afx-emprole';
+        var top = document.createElement('div'); top.className = 'afx-row3';
+        function field(t, node) { var w = document.createElement('div'); var l = document.createElement('label'); l.className = 'afx-label'; l.textContent = t; w.appendChild(l); w.appendChild(node); return w; }
+        var employer = document.createElement('input'); employer.type = 'text'; employer.className = 'afx-input'; employer.placeholder = 'Employer'; noPaste(employer);
+        var start = document.createElement('input'); start.type = 'month'; start.className = 'afx-input afx-emp-start';
+        var end = document.createElement('input'); end.type = 'month'; end.className = 'afx-input afx-emp-end';
+        [start, end].forEach(function (n) { n.addEventListener('change', function () { checkGaps(); recompute(); }); });
+        top.appendChild(field('Employer', employer)); top.appendChild(field('Start', start)); top.appendChild(field('End', end));
+        role.appendChild(top);
+
+        // Role ZIP code — anything outside a recognized tech hub gets mocked, loudly and in red.
+        var zipWrap = document.createElement('div'); zipWrap.className = 'afx-zipwrap';
+        var zipLbl = document.createElement('label'); zipLbl.className = 'afx-label'; zipLbl.textContent = 'ZIP code where this role was performed';
+        var zip = document.createElement('input'); zip.type = 'text'; zip.inputMode = 'numeric'; zip.maxLength = 5; zip.className = 'afx-input afx-emp-zip'; zip.placeholder = '5-digit ZIP'; noPaste(zip);
+        var zipMsg = document.createElement('div'); zipMsg.className = 'afx-zip-msg'; zipMsg.hidden = true; zipMsg.textContent = 'WAS THIS ROLE UNSYNERGIZABLE?';
+        zip.addEventListener('input', function () {
+          var v = zip.value.replace(/\D/g, '').slice(0, 5); zip.value = v;
+          var inHub = v.length === 5 && TECH_HUBS.has(v.slice(0, 3));
+          if (v.length === 5 && !inHub) { zip.classList.add('afx-zip-bad'); zipMsg.hidden = false; }
+          else { zip.classList.remove('afx-zip-bad'); zipMsg.hidden = true; }
+        });
+        zipWrap.appendChild(zipLbl); zipWrap.appendChild(zip); zipWrap.appendChild(zipMsg);
+        role.appendChild(zipWrap);
+
+        var rt = document.createElement('div'); rt.className = 'afx-resps-title'; rt.textContent = 'Responsibilities — exactly 10, all required, each marked for alignment:';
+        role.appendChild(rt);
+        for (var i = 0; i < 10; i++) {
+          var r = document.createElement('div'); r.className = 'afx-resp';
+          var txt = document.createElement('input'); txt.type = 'text'; txt.className = 'afx-input afx-resp-text'; txt.placeholder = 'Responsibility ' + (i + 1) + ' of 10 (required)'; noPaste(txt);
+          txt.addEventListener('input', recompute);
+          var al = document.createElement('label');
+          var alc = document.createElement('input'); alc.type = 'checkbox'; alc.className = 'afx-resp-align';
+          alc.addEventListener('change', recompute);
+          al.appendChild(alc); al.appendChild(document.createTextNode(' Aligns'));
+          r.appendChild(txt); r.appendChild(al); role.appendChild(r);
+        }
+        return role;
+      }
+      for (var e = 0; e < 2; e++) els.emp.appendChild(empRole());
+      els.addEmp.addEventListener('click', function () { els.emp.appendChild(empRole()); applyLocks(); });
+
+      function checkGaps() {
+        var spans = [];
+        els.emp.querySelectorAll('.afx-emprole').forEach(function (r) {
+          var s = r.querySelector('.afx-emp-start').value, en = r.querySelector('.afx-emp-end').value;
+          if (s && en) { var sd = new Date(s + '-01'), ed = new Date(en + '-01'); if (ed >= sd) spans.push([sd, ed]); }
+        });
+        if (!spans.length) return;
+        spans.sort(function (a, b) { return a[0] - b[0]; });
+        var maxGap = 0;
+        for (var i = 1; i < spans.length; i++) { var g = (spans[i][0] - spans[i - 1][1]) / 86400000; if (g > maxGap) maxGap = g; }
+        var toNow = (Date.now() - spans[spans.length - 1][1]) / 86400000; if (toNow > maxGap) maxGap = toNow;
+        if (maxGap > 75 && els.gapModal.hidden) els.gapModal.hidden = false;
+      }
+      els.gapOk.addEventListener('click', function () { els.gapModal.hidden = true; });
+
+      // ---- Education ----
+      function eduRow() {
+        var row = document.createElement('div'); row.className = 'afx-row2';
+        var sWrap = document.createElement('div');
+        var sL = document.createElement('label'); sL.className = 'afx-label'; sL.textContent = 'Institution';
+        var school = document.createElement('input'); school.type = 'text'; school.className = 'afx-input afx-school'; school.placeholder = 'No "N/A". No blanks.'; noPaste(school);
+        var sHint = document.createElement('div'); sHint.className = 'afx-hint';
+        school.addEventListener('input', function () {
+          sHint.textContent = /^\s*(n\/?a|none|na|nil|-)\s*$/i.test(school.value) ? 'N/A is not an acceptable institution.' : '';
+          sHint.className = 'afx-hint ' + (sHint.textContent ? 'bad' : ''); recompute();
+        });
+        sWrap.appendChild(sL); sWrap.appendChild(school); sWrap.appendChild(sHint);
+        var dWrap = document.createElement('div');
+        var dL = document.createElement('label'); dL.className = 'afx-label'; dL.textContent = 'Degree & Level';
+        var deg = document.createElement('select'); deg.className = 'afx-select afx-degree';
+        EDU.forEach(function (o) { var op = document.createElement('option'); op.value = o.v; op.textContent = o.label; deg.appendChild(op); });
+        var dHint = document.createElement('div'); dHint.className = 'afx-hint';
+        var dDelta = document.createElement('div'); dDelta.className = 'afx-delta afx-edu-delta'; dDelta.textContent = '+0.0';
+        deg.addEventListener('change', function () {
+          var info = eduInfo(deg.value);
+          if (info.cat === 'phd') { dHint.textContent = 'A PhD. You will now be escalated for behavioral alignment.'; dHint.className = 'afx-hint good'; }
+          else if (info.cat === 'soft') { dHint.textContent = deg.value === 'ma-psych' ? 'Finally. A true synergist. 💙' : 'A true synergist. Maximally unfalsifiable.'; dHint.className = 'afx-hint good'; }
+          else if (info.cat) { deg.classList.remove('afx-shake'); void deg.offsetWidth; deg.classList.add('afx-shake');
+            dHint.textContent = deg.value === 'acct' ? 'Accounting?! Dangerously competent. A culture concern.' : 'Dangerously competent. This does not align with us.'; dHint.className = 'afx-hint bad'; }
+          else { dHint.textContent = ''; dHint.className = 'afx-hint'; }
+          recompute();
+        });
+        dWrap.appendChild(dL); dWrap.appendChild(deg); dWrap.appendChild(dHint); dWrap.appendChild(dDelta);
+        row.appendChild(sWrap); row.appendChild(dWrap);
+        return row;
+      }
+      for (var k = 0; k < 3; k++) els.edu.appendChild(eduRow());
+      els.addEdu.addEventListener('click', function () { els.edu.appendChild(eduRow()); applyLocks(); });
+
+      // ---- Outside interests ----
+      function interestDelta(v) { var s = v.toLowerCase(); for (var i = 0; i < BUZZ.length; i++) if (s.indexOf(BUZZ[i]) >= 0) return 3.0; return -9.0; }
+      function addInterest() {
+        var v = els.interest.value.trim(); if (!v) return; els.interest.value = '';
+        var d = interestDelta(v);
+        var chip = document.createElement('span'); chip.className = 'afx-chip ' + (d >= 0 ? 'good' : 'bad'); chip.dataset.delta = d;
+        var label = document.createElement('span'); label.textContent = v;
+        var dl = document.createElement('span'); dl.className = 'd'; dl.textContent = fmt(d);
+        var x = document.createElement('button'); x.type = 'button'; x.textContent = '×';
+        x.addEventListener('click', function () { chip.remove(); recompute(); });
+        chip.appendChild(label); chip.appendChild(dl); chip.appendChild(x); els.chips.appendChild(chip); recompute();
+      }
+      els.addInterest.addEventListener('click', addInterest);
+      els.interest.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addInterest(); } });
+
+      // ---- Field unlock: each field's controls stay disabled until its ack is ticked ----
+      function applyLocks() {
+        document.querySelectorAll('.afx-field[data-lock]').forEach(function (field) {
+          var unlock = field.querySelector('.afx-unlock'); if (!unlock) return;
+          var on = unlock.checked;
+          field.querySelector('.afx-ack').classList.toggle('done', on);
+          field.querySelectorAll('input, select, textarea, button').forEach(function (c) {
+            if (c === unlock) return;
+            c.disabled = !on;
+          });
+          field.classList.toggle('afx-locked', !on);
+        });
+      }
+      document.querySelectorAll('.afx-unlock').forEach(function (u) { u.addEventListener('change', function () { applyLocks(); recompute(); }); });
+
+      // ---- Scoring ----
+      var RED = /un\s*-?\s*employ|between\s+(jobs|roles|positions)|\bgap\b|laid\s*off|let\s+go|\bfired\b|sabbatical|open\s+to\s+work|seeking|career\s+break|resign|redundan|furlough|jobless|out\s+of\s+work/i;
+      function mangaHas() { var v = (els.manga.value || '').trim(); return v && !/^\s*(n\/?a|none|na|nil|-|no)\s*$/i.test(v); }
+
+      function recompute() {
+        if (doNotHire) return;
+        var s = BASE, mustHire = false;
+
+        var nameLen = els.name.value.trim().length;
+        var nameD = (nameTouched || nameLen > 0) ? (nameLen - 20) * 1.6 : 0;
+        s += nameD; els.nameDelta.textContent = fmt(nameD);
+
+        var yrs = parseFloat(els.years.value);
+        var yearsD = isNaN(yrs) ? 0 : Math.min(Math.max(yrs, 0), 120) * 0.7;
+        s += yearsD; els.yearsDelta.textContent = fmt(yearsD);
+
+        // Responsibilities: aligned +1.5, filled-but-not-aligned -3
+        var empD = 0;
+        els.emp.querySelectorAll('.afx-resp').forEach(function (r) {
+          var t = r.querySelector('.afx-resp-text').value.trim();
+          var a = r.querySelector('.afx-resp-align').checked;
+          if (a) empD += 1.5; else if (t) empD -= 3;
+        });
+        s += empD; els.empDelta.textContent = fmt(empD);
+
+        var work = els.work.value, spaces = (work.match(/ /g) || []).length;
+        els.workHint.textContent = 'Spaces detected: ' + spaces + ' / exactly 7 required.';
+        els.workHint.className = 'afx-hint ' + (spaces === 7 ? 'good' : 'bad');
+        var workD = (spaces === 7 ? 10 : 0);
+        var flagged = RED.test(work); els.workFlag.hidden = !flagged; if (flagged) workD -= 60;
+        s += workD; els.workDelta.textContent = fmt(workD);
+
+        var mangaD = 0;
+        if (mangaHas()) { mangaD = 6.6; els.mangaHint.textContent = 'Manga alignment confirmed.'; els.mangaHint.className = 'afx-hint good'; }
+        else if (mangaTouched) { mangaD = -47.3; els.mangaHint.textContent = 'No manga companies detected. Significant scoring penalty.'; els.mangaHint.className = 'afx-hint bad'; }
+        else { els.mangaHint.textContent = ''; els.mangaHint.className = 'afx-hint'; }
+        s += mangaD; els.mangaDelta.textContent = fmt(mangaD);
+
+        var degs = els.edu.querySelectorAll('.afx-degree'), deltas = els.edu.querySelectorAll('.afx-edu-delta');
+        degs.forEach(function (d, i) { var info = eduInfo(d.value); if (info.cat === 'phd') mustHire = true; s += info.delta; if (deltas[i]) deltas[i].textContent = fmt(info.delta); });
+        els.edu.querySelectorAll('.afx-school').forEach(function (sc) { if (/^\s*(n\/?a|none|na|nil|-)\s*$/i.test(sc.value)) s -= 25; });
+
+        var iSum = 0; els.chips.querySelectorAll('.afx-chip').forEach(function (c) { iSum += parseFloat(c.dataset.delta); });
+        s += iSum; els.interestDelta.textContent = fmt(iSum);
+
+        var stVal = els.statement.value, stLen = stVal.length, st = statementDelta(stVal);
+        s += st.d; els.statementDelta.textContent = fmt3(st.d);
+        els.statementHint.textContent = stLen.toLocaleString() + ' / 10,000 characters. ' + st.words.toLocaleString() + ' token(s) parsed.';
+        els.statementHint.className = 'afx-hint ' + (stLen >= 10000 ? 'good' : 'bad');
+
+        // Home ZIP: Coastal-Elite bonus / flyover + off-allowlist penalty. Relocation paradox penalty.
+        var hz = els.homeZip.value, hzD = 0;
+        if (hz.length === 5) { hzD = COASTAL.indexOf(hz) >= 0 ? 25 : (isFlyover(hz) ? -75 : -20); }
+        var reloD = (els.reloYes.checked || els.reloNo.checked) ? -30 : 0;
+        s += hzD + reloD; els.homeZipDelta.textContent = fmt(hzD + reloD);
+
+        // Dream work location: anything that is not EXACTLY San Francisco is aggressively penalized.
+        var dream = (els.dreamLoc.value || '').trim(), dreamD = 0;
+        if (dream) {
+          if (/^san\s*francisco$/i.test(dream)) { dreamD = 40; els.dreamLocHint.textContent = 'Correct. There is only one place a synergized biological compute engine dreams of.'; els.dreamLocHint.className = 'afx-hint good'; }
+          else { dreamD = -175; els.dreamLocHint.textContent = 'Your dream is insufficiently aligned. The only acceptable answer is San Francisco.'; els.dreamLocHint.className = 'afx-hint bad'; }
+        } else { els.dreamLocHint.textContent = ''; els.dreamLocHint.className = 'afx-hint'; }
+        s += dreamD; els.dreamLocDelta.textContent = fmt(dreamD);
+
+        // 45-box completion counter (no score, but required to submit).
+        var boxes45 = els.grid45.querySelectorAll('.afx-45box'), filled45 = 0;
+        boxes45.forEach(function (b) { if (b.value.trim()) filled45++; });
+        els.grid45Hint.textContent = filled45 + ' / 45 fields completed.';
+        els.grid45Hint.className = 'afx-hint ' + (filled45 === 45 ? 'good' : 'bad');
+
+        // Automated Competence Scan: metrics −50 each, execution verbs −40 each (High Flight Risk),
+        // passive-synergy phrases +100 each.
+        var sc = competenceScan();
+        var mD = sc.metrics * -50, xD = sc.execs * -40, pD = sc.passive * 100;
+        els.scanMetrics.textContent = sc.metrics + ' · ' + fmt(mD);
+        els.scanExec.textContent = sc.execs + ' · ' + fmt(xD);
+        els.scanPassive.textContent = sc.passive + ' · ' + fmt(pD);
+        var netC = mD + xD + pD;
+        els.scanNet.textContent = fmt(netC); els.scanNet.className = netC >= 0 ? 'pos' : 'neg';
+        els.flightRisk.hidden = sc.execs === 0;
+        s += netC;
+
+        // Cognitive Fluidity Assessment: every answered question lowered the score, no matter which.
+        s += assessmentPenalty; els.assessDelta.textContent = fmt(assessmentPenalty);
+
+        var certBoxes = els.certlist.querySelectorAll('.afx-certbox'), certDeltas = els.certlist.querySelectorAll('.afx-cert-delta');
+        certBoxes.forEach(function (cb, i) { var d = cb.checked ? parseFloat(cb.dataset.pts) : 0; s += d; if (certDeltas[i]) certDeltas[i].textContent = fmt(d); });
+
+        renderTop(s, mustHire);
+      }
+
+      function renderTop(score, mustHire) {
+        els.scoreNum.classList.remove('afx-flashred', 'afx-flashgreen'); els.scoreNum.style.color = '';
+        if (mustHire) {
+          els.scoreNum.textContent = 'MUST HIRE — PROCEED TO INTERVIEW 1 OF 37 FOR BEHAVIORAL ALIGNMENT PROTOCOLS';
+          els.scoreNum.classList.add('afx-flashgreen'); els.scoreWord.textContent = 'Doctoral alignment detected';
+          els.scoreFill.style.width = '100%'; els.scoreFill.style.background = '#16e07a'; return;
+        }
+        els.scoreNum.textContent = score.toFixed(3);
+        var word, color;
+        if (score >= 200) { word = 'Transcendent Synergy'; color = 'var(--accent-2)'; }
+        else if (score >= 140) { word = 'Peak Alignment'; color = 'var(--accent-2)'; }
+        else if (score >= 100) { word = 'Emerging Synergy'; color = 'var(--accent)'; }
+        else if (score >= 60) { word = 'Baseline synergy established'; color = '#e5a13a'; }
+        else { word = 'Insufficiently Synergized'; color = 'var(--danger)'; }
+        els.scoreWord.textContent = word; els.scoreNum.style.color = color;
+        els.scoreFill.style.width = Math.max(0, Math.min(100, score / 2)) + '%'; els.scoreFill.style.background = color;
+      }
+
+      function setDoNotHire() {
+        doNotHire = true;
+        els.scoreNum.textContent = 'DO NOT HIRE';
+        els.scoreNum.classList.remove('afx-flashgreen'); els.scoreNum.classList.add('afx-flashred'); els.scoreNum.style.color = '';
+        els.scoreWord.textContent = 'Compute engine self-terminated';
+        els.scoreFill.style.width = '100%'; els.scoreFill.style.background = '#ff2f2f';
+        els.internModal.hidden = false;   // always offer the paid-by-you internship
+      }
+      els.reject.addEventListener('click', setDoNotHire);
+      // Sanctioned departures route through the shared conscription guard (careers-conscript.js)
+      // so the beforeunload trap lets them out; it falls back to a plain redirect if absent.
+      function leaveTo(url) { (window.CorpConscript ? window.CorpConscript.leaveTo : function (u) { location.href = u; })(url); }
+      els.internAccept.addEventListener('click', function () { leaveTo('/donate'); });   // pay the company
+      els.internSynergize.addEventListener('click', function () { leaveTo('/donate'); });   // synergizing also means paying the company
+
+      els.name.addEventListener('focus', function () { nameTouched = true; });
+      els.name.addEventListener('input', function () { nameTouched = true; recompute(); });
+      els.years.addEventListener('input', recompute);
+      els.years.addEventListener('change', function () {
+        var yrs = parseFloat(els.years.value);
+        if (!isNaN(yrs) && yrs > 0 && yrs < 50) els.expModal.hidden = false;
+        els.yearsHint.textContent = els.years.value === '' ? '' : (yrs < 50 ? 'Below the 50-year alignment threshold.' : 'Acceptably seasoned.');
+        els.yearsHint.className = 'afx-hint ' + (yrs < 50 ? 'bad' : 'good');
+      });
+      els.work.addEventListener('input', recompute);
+      els.statement.addEventListener('input', recompute);
+      els.manga.addEventListener('focus', function () { mangaTouched = true; recompute(); });
+      els.manga.addEventListener('input', function () { mangaTouched = true; recompute(); });
+      els.expOk.addEventListener('click', function () { els.expModal.hidden = true; });
+
+      els.submit.addEventListener('click', function () {
+        if (doNotHire) { els.internModal.hidden = false; return; }
+        // Every responsibility must be filled (exactly 10 per role, all required).
+        var emptyResp = 0;
+        els.emp.querySelectorAll('.afx-resp-text').forEach(function (t) { if (!t.disabled && !t.value.trim()) emptyResp++; });
+        var boxes = els.certlist.querySelectorAll('.afx-certbox'), unchecked = 0;
+        boxes.forEach(function (cb) { if (!cb.checked) unchecked++; });
+        var stShort = els.statement.value.length < 10000 ? (10000 - els.statement.value.length) : 0;
+        var pwOk = validatePass();
+        var filled45 = 0; els.grid45.querySelectorAll('.afx-45box').forEach(function (b) { if (b.value.trim()) filled45++; });
+        var missing45 = 45 - filled45;
+        if (emptyResp > 0 || unchecked > 0 || stShort > 0 || !pwOk || missing45 > 0 || !assessmentDone) {
+          els.submitHint.textContent =
+            (!pwOk ? 'Password does not meet runic standards. ' : '') +
+            (missing45 > 0 ? missing45 + ' of 45 work-history fields remain empty. ' : '') +
+            (!assessmentDone ? 'The Cognitive Fluidity Assessment must be completed. ' : '') +
+            (unchecked > 0 ? unchecked + ' certification(s) remain. ' : '') +
+            (emptyResp > 0 ? emptyResp + ' responsibility field(s) remain empty. ' : '') +
+            (stShort > 0 ? 'Synergy Statement needs ' + stShort.toLocaleString() + ' more character(s).' : '');
+          els.submitHint.className = 'afx-hint bad'; return;
+        }
+        els.submitHint.textContent = ''; recompute();
+        var isMust = els.scoreNum.textContent.indexOf('MUST HIRE') === 0;
+        if (isMust) {
+          els.verdictTitle.textContent = 'MUST HIRE — INTERVIEW 1 OF 37 SCHEDULED';
+          els.verdictBody.textContent = 'Your doctoral alignment has been recognized. Please proceed to Interview 1 of 37 (Behavioral Alignment Protocols). Interviews 2 through 37 will be scheduled at random and are also mandatory.';
+        } else {
+          els.verdictTitle.textContent = 'Experience Ingested';
+          els.verdictBody.textContent = 'We have successfully ingested your experience. Please allow 7–32 business years for review. We will reach out with a request for information once we find a reason you may be an unsuitable hire.';
+        }
+        els.verdictModal.hidden = false;
+      });
+      els.verdictOk.addEventListener('click', function () { els.verdictModal.hidden = true; });
+
+      applyLocks();
+      recompute();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Emotional Alignment Check — SynerGize™ Portal</title>
+  <link rel="stylesheet" href="/cancel-portal.css?v=1" />
+</head>
+<body>
+  <div class="rm-top">
+    <div class="rm-brand"><span class="dot"></span> SynerGize&trade; Account Portal</div>
+    <span class="rm-badge">Retention Checkpoint 2 of 5</span>
+    <span class="rm-acct">acct #CS-4471-Ω</span>
+  </div>
+
+  <div class="rm-wrap" aria-hidden="true">
+    <h1 class="rm-h1">Provisioning downward trajectory…</h1>
+    <p class="rm-lead">Please complete the emotional alignment verification to continue.</p>
+  </div>
+
+  <!-- Confirmshame #1: your team -->
+  <div class="rm-overlay">
+    <div class="rm-modal">
+      <div class="rm-stock">
+        <div class="faces">😔 😟 😞 😕 🙁</div>
+        <div class="cap">Your team, reacting to your decision. (Stock photo, licensed.)</div>
+      </div>
+      <h2>Are you sure you want to abandon your team's paradigm shift?</h2>
+      <p>Canceling will instantly delete all <b>14,208</b> accumulated Synergy Points and may cause your peers to lose faith in the roadmap.</p>
+      <div class="rm-row" style="justify-content:center; gap:14px;">
+        <button class="rm-btn danger-ghost is-disabled" id="yes" disabled>
+          YES, I WANT TO STIFLE INNOVATION AND FAIL MY PEERS <span id="wait">(45)</span>
+        </button>
+        <a class="rm-btn rm-dodge huge" id="no" href="/cancel/">NO, I CHOOSE TO REMAIN A DYNAMIC LEADER</a>
+      </div>
+      <p class="rm-fineprint">Reflect carefully. Dynamic leaders do not decelerate.</p>
+    </div>
+  </div>
+
+  <!-- Confirmshame #2: your family. Spawned when the 45s "yes" is finally clicked. -->
+  <div class="rm-overlay" id="family" style="display:none; z-index:200;">
+    <div class="rm-modal">
+      <div class="rm-stock"><div class="faces">👨‍👩‍👧‍👦 💔</div><div class="cap">The people who depend on you.</div></div>
+      <h2>It looks like you are attempting to abandon your family.</h2>
+      <p>Are you sure you are using your load-bearing cognitive alignment in sync with those who depend on you?</p>
+      <div class="rm-row" style="justify-content:center;">
+        <button class="rm-btn primary huge" id="reconsider">Reconsider</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var yes = document.getElementById('yes'), wait = document.getElementById('wait');
+      var family = document.getElementById('family'), reconsider = document.getElementById('reconsider');
+      var iv, t;
+
+      // The "yes" button is unclickable for 45 seconds — every single time.
+      function startTimer() {
+        clearInterval(iv);
+        t = 45;
+        yes.disabled = true; yes.classList.add('is-disabled'); wait.textContent = '(45)';
+        iv = setInterval(function () {
+          t -= 1;
+          if (t <= 0) {
+            clearInterval(iv);
+            yes.disabled = false; yes.classList.remove('is-disabled'); wait.textContent = '';
+          } else {
+            wait.textContent = '(' + t + ')';
+          }
+        }, 1000);
+      }
+
+      // Clicking "yes" never cancels — it just escalates the guilt and resets the clock.
+      yes.addEventListener('click', function () {
+        if (yes.disabled) return;
+        family.style.display = 'grid';
+      });
+      reconsider.addEventListener('click', function () {
+        family.style.display = 'none';
+        startTimer();               // back to square one, forever
+      });
+
+      startTimer();
+
+      // The green "no" button physically dodges the cursor and can barely be clicked.
+      var no = document.getElementById('no');
+      function dodge() {
+        no.style.position = 'fixed';
+        var pad = 24;
+        var w = window.innerWidth - no.offsetWidth - pad;
+        var h = window.innerHeight - no.offsetHeight - pad;
+        dodge.n = ((dodge.n || 7) * 1103515245 + 12345) % 2147483647;
+        no.style.left = (pad + (dodge.n % Math.max(1, w))) + 'px';
+        no.style.top = (pad + ((dodge.n >> 4) % Math.max(1, h))) + 'px';
+      }
+      no.addEventListener('mouseenter', dodge);
+      no.addEventListener('touchstart', function (e) { e.preventDefault(); dodge(); }, { passive: false });
+    })();
+  </script>
+</body>
+</html>

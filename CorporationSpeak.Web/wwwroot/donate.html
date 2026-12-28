@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — The Zero-Equity Guarantee</title>
+  <meta name="description" content="A Series A opportunity with 0.00% equity, 0 board seats, and infinite upside for the founder. A direct, non-refundable liquidity injection." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+  <style>
+    .surge-banner { border: 1px solid #7a2230; background: linear-gradient(180deg, #1a0c10, #140b0e);
+      border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; }
+    .surge-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: 700; }
+    .surge-live { color: #ff5a5a; font-size: 0.72rem; letter-spacing: 0.12em; font-weight: 900;
+      animation: surge-blink 1s steps(1) infinite; }
+    @keyframes surge-blink { 50% { opacity: 0.25; } }
+    .surge-mult { margin-left: auto; font-size: 1.5rem; font-weight: 900; color: #ff5a5a; font-variant-numeric: tabular-nums; }
+    .surge-sub { margin-top: 8px; font-size: 0.82rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+    .surge-scarce { color: #ffb347; font-weight: 700; }
+    .surge-hesitate { margin-top: 10px; font-size: 0.82rem; font-weight: 800; color: #ff5a5a;
+      background: rgba(255,47,47,0.1); border: 1px solid #7a2230; border-radius: 8px; padding: 8px 10px; }
+    .surge-hesitate[hidden] { display: none; }
+
+    .surge-toasts { position: fixed; left: 16px; bottom: 42px; z-index: 8200; display: flex; flex-direction: column; gap: 8px; }
+    .surge-toast { background: #12131c; border: 1px solid #2a3446; border-left: 3px solid #16e07a;
+      border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; color: #e8edf6; max-width: 300px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: surge-in 0.35s ease; }
+    .surge-toast b { color: #16e07a; }
+    @keyframes surge-in { from { transform: translateX(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+  </style>
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">SERIES A</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/chart">📈 Dashboard</a>
+    </div>
+  </header>
+
+  <main class="email-main donate-main">
+    <!-- Slide 1: The Vision -->
+    <section class="deck-hero">
+      <span class="deck-eyebrow">CONFIDENTIAL · FOR ACCREDITED VIBES ONLY</span>
+      <h1>Invest in the future of<br /><span class="deck-grad">doing absolutely nothing.</span></h1>
+      <p class="deck-sub">We are raising a <b>non-dilutive, zero-equity, infinitely-non-refundable</b> round to scale our core competency: transferring your capital directly into the founder's pockets. There is no product. There is no roadmap. There is only upside — for him.</p>
+    </section>
+
+    <!-- Slide 2: The Metrics (that mean nothing) -->
+    <section class="deck-metrics">
+      <div class="deck-metric"><div class="deck-metric-v">∞</div><div class="deck-metric-l">Total Addressable Market</div></div>
+      <div class="deck-metric"><div class="deck-metric-v">0.00%</div><div class="deck-metric-l">Equity Offered</div></div>
+      <div class="deck-metric"><div class="deck-metric-v">🚀</div><div class="deck-metric-l">Burn Rate (Aggressive)</div></div>
+      <div class="deck-metric"><div class="deck-metric-v">Vibes</div><div class="deck-metric-l">Post-Money Valuation</div></div>
+    </section>
+
+    <!-- Slide 3: Use of Funds -->
+    <section class="deck-panel">
+      <h2 class="deck-h2">Use of Funds</h2>
+      <div class="deck-fund"><span>Lining the founder's pockets</span><div class="deck-bar"><i style="width:60%"></i></div><b>60%</b></div>
+      <div class="deck-fund"><span>Padding the founder's ego</span><div class="deck-bar"><i style="width:25%"></i></div><b>25%</b></div>
+      <div class="deck-fund"><span>Premium treats for the Chief Synergistic Wellness Architect (the dog)</span><div class="deck-bar"><i style="width:15%"></i></div><b>15%</b></div>
+    </section>
+
+    <!-- Slide 4: Investor Tiers -->
+    <section class="deck-panel">
+      <h2 class="deck-h2">Investor Tiers</h2>
+      <p class="deck-note">Each tier includes literally nothing. Select one below. (We have taken the liberty of pre-selecting the tier most beneficial to us.)</p>
+
+      <div class="surge-banner" id="surge-banner">
+        <div class="surge-row">
+          <span class="surge-live">● LIVE</span>
+          <span>Surge pricing is active. This is a dynamic, demand-indexed opportunity.</span>
+          <span class="surge-mult" id="surge-mult">×1.00</span>
+        </div>
+        <div class="surge-sub">
+          <span id="surge-viewers">— others are viewing this tier right now.</span>
+          <span class="surge-scarce" id="surge-scarce">— allocations remaining at this price.</span>
+        </div>
+        <div class="surge-hesitate" id="surge-hesitate" hidden>⏱ Hesitation detected. Your price is now accelerating.</div>
+      </div>
+
+      <div class="donate-tiers" id="tiers">
+        <button type="button" class="donate-tier" data-amount="5">
+          <div class="tier-amt">$5</div>
+          <div class="tier-name">Angel Investor</div>
+          <div class="tier-perk">I will not learn your name.</div>
+        </button>
+        <button type="button" class="donate-tier" data-amount="50">
+          <div class="tier-amt">$50</div>
+          <div class="tier-name">Venture Capitalist</div>
+          <div class="tier-perk">I will aggressively ignore one (1) email from you.</div>
+        </button>
+        <button type="button" class="donate-tier" data-amount="500">
+          <div class="tier-badge">MOST POPULAR*</div>
+          <div class="tier-amt">$500</div>
+          <div class="tier-name">Board Member</div>
+          <div class="tier-perk">I will write your name on a sticky note and immediately throw it in a municipal trash can.</div>
+        </button>
+      </div>
+      <label class="deck-custom">
+        <span>Bespoke liquidity injection ($)</span>
+        <input type="number" id="custom-amount" min="1" step="1" inputmode="decimal" placeholder="Name your own irrelevance" />
+      </label>
+      <p class="deck-fineprint">*Most popular among the founder.</p>
+    </section>
+
+    <!-- Slide 5: The Term Sheet -->
+    <section class="deck-panel deck-terms">
+      <h2 class="deck-h2">Terms of Investment</h2>
+      <label class="terms-box">
+        <input type="checkbox" id="terms" checked />
+        <span id="terms-copy">By clicking &ldquo;Synergize My Capital,&rdquo; I formally acknowledge that <b>0.00%</b> of this transaction constitutes equity, voting rights, or board seats. This is not a SAFE note. This is not a token drop. This is a direct, non-refundable liquidity injection to line the founder&rsquo;s pockets, pad his ego, and fund premium treats for the Chief Synergistic Wellness Architect (the dog).</span>
+      </label>
+      <p class="terms-guilt" id="terms-guilt" hidden>The Terms of Investment are non-negotiable and cannot be un-agreed to. Please re-read your commitment.</p>
+
+      <button id="synergize-btn" class="btn primary deck-cta">Synergize My Capital&nbsp;💸</button>
+      <p class="deck-selected" id="selected-line"></p>
+      <p class="error" id="donate-error" role="alert"></p>
+      <p class="deck-paypal-note">Payments are handled by PayPal. You will be redirected to complete your non-refundable liquidity injection.</p>
+    </section>
+  </main>
+
+  <div class="surge-toasts" id="surge-toasts"></div>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/donate.js?v=2"></script>
+</body>
+</html>

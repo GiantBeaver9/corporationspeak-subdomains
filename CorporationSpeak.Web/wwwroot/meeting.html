@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Bad Meeting Generator</title>
+  <meta name="description" content="Generate a terrifying, meaningless meeting invite: prime-number durations, fictional required VPs, and a pre-read ransom note." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">BAD MEETING GENERATOR</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/agenda">🕳️ Sync-Hole</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>Manufacture a meeting that means<br />nothing and terrifies everyone.</h1>
+      <p class="email-sub">Prime-number durations. Fictional required VPs. A pre-read you must never read.</p>
+    </section>
+
+    <div class="email-card">
+      <label class="jira-toggle">
+        <input type="checkbox" id="recursion" />
+        <span>Enable <b>Recursive Synergy</b> — this meeting exists only to schedule a bigger meeting</span>
+      </label>
+      <button id="generate-btn" class="btn primary email-translate">Send the invite&nbsp;📅</button>
+      <p class="error" id="meeting-error" role="alert"></p>
+    </div>
+
+    <article class="invite-card" id="output" hidden>
+      <div class="invite-head">
+        <span class="invite-flag" id="invite-recursion" hidden>♻ RECURSIVE</span>
+        <span class="invite-accept">Accept ▾</span>
+      </div>
+      <h2 class="invite-title" id="invite-title"></h2>
+      <div class="invite-meta">
+        <div class="invite-when"><span class="invite-ico">🕐</span> <span id="invite-when"></span></div>
+      </div>
+      <div class="invite-required">
+        <div class="invite-label">Required</div>
+        <div class="invite-people" id="invite-required"></div>
+      </div>
+      <p class="invite-desc" id="invite-desc"></p>
+      <div class="invite-preread">
+        <span class="invite-ico">📎</span>
+        <a id="invite-preread" href="#" target="_blank" rel="noopener noreferrer">pre-read documentation</a>
+        <span class="invite-preread-note">— mandatory review before joining, to maximize synergistic bandwidth</span>
+      </div>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Reschedule the horror</button>
+      </div>
+    </article>
+  </main>
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+
+  <script src="/meeting.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exit Interview — SynerGize™ Portal</title>
+  <link rel="stylesheet" href="/cancel-portal.css?v=1" />
+</head>
+<body>
+  <div class="rm-top">
+    <div class="rm-brand"><span class="dot"></span> SynerGize&trade; Account Portal</div>
+    <span class="rm-badge">Retention Checkpoint 4 of 5</span>
+    <span class="rm-acct">acct #CS-4471-Ω</span>
+  </div>
+
+  <div class="rm-wrap">
+    <h1 class="rm-h1">Asynchronous Exit Interview</h1>
+    <p class="rm-lead">You must complete this conversation with our AI retention agent. SynergyBot is a real, state-of-the-art, deeply empathetic artificial intelligence. It is listening. It understands you. Say anything.</p>
+
+    <div class="rm-chat">
+      <div class="rm-chat-head">
+        <div class="av">🤖</div>
+        <div><div><b>SynergyBot</b></div><div class="st">● online · AI-powered · genuinely cares</div></div>
+      </div>
+      <div class="rm-chat-log" id="log"></div>
+      <div class="rm-chat-foot">
+        <div style="display:flex; gap:8px;">
+          <input class="rm-field" id="msg" type="text" placeholder="Tell SynergyBot anything at all…" autocomplete="off" style="margin-top:0; flex:1; min-width:0;" />
+          <button class="rm-btn primary" id="send">Send</button>
+        </div>
+        <p style="margin:12px 0 0; text-align:center;">
+          <a href="/cancel/compliance" class="rm-btn danger-ghost" style="font-size:0.76rem; padding:7px 12px;">I have reconsidered my lack of synergization</a>
+        </p>
+      </div>
+    </div>
+    <p class="rm-fineprint">Response times are AI-optimized to between 10 and 20 seconds per message for maximum perceived thoughtfulness.</p>
+  </div>
+
+  <script>
+    (function () {
+      // The "AI" retention agent. It is a deterministic bot. It ignores everything you type
+      // and, after a genuine 10–20 second "thinking" delay, always offers to RAISE your bill.
+      var LINE = 'I understand your frustration, I am actively looking into solutions for you. Can I interest you in a 20% increase to your monthly plan?';
+      // …unless you ask for a human/representative — then the escalation is denied outright.
+      var DEPT = 'Cancellation request denied 🎉🎊🥳✨🙏💖📈🤝🚀🌟 We appreciate your loyalty to our dynamic vision that empowers synergistic leaders aligned to the corporate vision for the future.';
+
+      var log = document.getElementById('log');
+      var input = document.getElementById('msg');
+      var send = document.getElementById('send');
+      var busy = false;
+
+      function scrollBottom() { log.scrollTop = log.scrollHeight; }
+      function add(cls, text) {
+        var d = document.createElement('div');
+        d.className = 'rm-msg ' + cls;
+        d.textContent = text;
+        log.appendChild(d); scrollBottom();
+      }
+      function addDept(text) {
+        var d = document.createElement('div');
+        d.className = 'rm-msg dept';
+        var from = document.createElement('span');
+        from.className = 'from';
+        from.textContent = 'Department of Revenue Retention';
+        d.appendChild(from);
+        d.appendChild(document.createTextNode(text));
+        log.appendChild(d); scrollBottom();
+      }
+      function lock(on) {
+        busy = on;
+        input.disabled = on; send.disabled = on; send.classList.toggle('is-disabled', on);
+        if (!on) input.focus();
+      }
+      function typingThen(who, ms, cb) {
+        var t = document.createElement('div');
+        t.className = 'rm-typing'; t.textContent = who + ' is typing…';
+        log.appendChild(t); scrollBottom();
+        setTimeout(function () { t.remove(); cb(); }, ms);
+      }
+      function delay1020() { return 10000 + Math.random() * 10000; }   // always 10–20 seconds
+
+      function respond() {
+        lock(true);
+        typingThen('SynergyBot', delay1020(), function () {
+          add('bot', LINE);            // always, verbatim, forever
+          lock(false);
+        });
+      }
+
+      // Asking for a human/representative gets a "one moment…" then an official denial.
+      function escalate() {
+        lock(true);
+        typingThen('SynergyBot', delay1020(), function () {
+          add('bot', 'One moment…');
+          typingThen('Department of Revenue Retention', 8000 + Math.random() * 8000, function () {
+            addDept(DEPT);
+            lock(false);
+          });
+        });
+      }
+
+      function submit() {
+        if (busy) return;
+        var text = input.value.trim();
+        if (!text) return;
+        add('me', text);
+        input.value = '';
+        if (/\b(human|representative|agent|person|manager|supervisor)\b/i.test(text)) escalate();
+        else respond();
+      }
+
+      send.addEventListener('click', submit);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+      });
+
+      // SynergyBot opens the conversation — after thinking hard, of course.
+      respond();
+    })();
+  </script>
+</body>
+</html>

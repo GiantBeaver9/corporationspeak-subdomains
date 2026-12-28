@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Data.Sqlite;
 
-namespace CorporationSpeak.Web.Data;
+namespace CorporateSpeak.Data;
 
 public sealed class AppDb
 {

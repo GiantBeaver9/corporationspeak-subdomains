@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
 
-namespace CorporationSpeak.Web.Services;
+namespace CorporateSpeak.Services;
 
 // =====================================================================
 // nothingapi.corporationspeak.com — Nothing as a Service (Enterprise Edition)

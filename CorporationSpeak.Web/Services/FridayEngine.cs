@@ -5,11 +5,11 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using CorporationSpeak.Web.Data;
+using CorporateSpeak.Data;
 using Microsoft.Data.Sqlite;
 using TimeZoneConverter;
 
-namespace CorporationSpeak.Web.Services;
+namespace CorporateSpeak.Services;
 
 public sealed record FaasSubscription(
     string Id,

@@ -1,3 +1,5 @@
+.env
+calibration.json
 bin/
 obj/
 publish/

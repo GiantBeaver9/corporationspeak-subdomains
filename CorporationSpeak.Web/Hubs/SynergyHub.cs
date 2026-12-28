@@ -1,7 +1,7 @@
-using CorporationSpeak.Web.Data;
+using CorporateSpeak.Data;
 using Microsoft.AspNetCore.SignalR;
 
-namespace CorporationSpeak.Web.Hubs;
+namespace CorporateSpeak.Hubs;
 
 public sealed record SynergySnapshot(
     long TotalClicks,

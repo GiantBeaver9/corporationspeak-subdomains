@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — Accomplishment Generator</title>
+  <meta name="description" content="Feed it one honest sentence about what you actually did. Get back a grandiose, metrics-laden accomplishment engineered as bait for LinkedIn or your résumé." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">ACCOMPLISHMENT ENGINE</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/jiraautomation">⚙️ Agile DDoS</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>You answered an email.<br />They'll read a transformation.</h1>
+      <p class="email-sub">One honest sentence in. A grandiose, metrics-laden, completely hollow "accomplishment" out — optimized as bait for LinkedIn or your résumé.</p>
+    </section>
+
+    <div class="email-card">
+      <label class="email-label" for="input">What did you <em>actually</em> do?</label>
+      <textarea id="input" maxlength="300" rows="2" placeholder="e.g. I renamed a variable and closed a ticket."></textarea>
+
+      <div class="acc-controls">
+        <label class="email-label" for="format">Optimize for</label>
+        <select id="format">
+          <option value="linkedin">LinkedIn humblebrag post</option>
+          <option value="resume">Résumé bullet points</option>
+        </select>
+
+        <label class="jira-toggle">
+          <input type="checkbox" id="metrics" checked />
+          <span>Fabricate <b>impressive metrics</b></span>
+        </label>
+
+        <label class="jira-toggle" id="hashtags-wrap">
+          <input type="checkbox" id="hashtags" checked />
+          <span>Add <b>#hashtags &amp; emojis</b></span>
+        </label>
+      </div>
+
+      <button id="generate-btn" class="btn primary email-translate">Inflate my accomplishment&nbsp;🚀</button>
+      <p class="error" id="acc-error" role="alert"></p>
+    </div>
+
+    <article class="email-output" id="output" hidden>
+      <div class="email-chrome"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+      <div class="email-paper" id="acc-paper"></div>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Re-inflate</button>
+      </div>
+    </article>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+  <script src="/nav.js?v=2"></script>
+  <script src="/accomplishment.js?v=2"></script>
+</body>
+</html>

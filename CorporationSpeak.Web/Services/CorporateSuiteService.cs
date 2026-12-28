@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using CorporationSpeak.Web.Data;
+using CorporateSpeak.Data;
 
-namespace CorporationSpeak.Web.Services;
+namespace CorporateSpeak.Services;
 
 public sealed record LicenseMintRequest(string CompanyName, string Tier, int Seats);
 public sealed record LicenseVerifyRequest(string LicenseKey);

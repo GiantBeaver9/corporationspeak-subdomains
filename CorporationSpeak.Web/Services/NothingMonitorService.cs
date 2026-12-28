@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text;
-using CorporationSpeak.Web.Data;
+using CorporateSpeak.Data;
 
-namespace CorporationSpeak.Web.Services;
+namespace CorporateSpeak.Services;
 
 public sealed record RawProbeResult(
     string TargetUrl,

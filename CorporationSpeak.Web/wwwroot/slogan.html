@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorporateSpeak — The Marquee of Madness</title>
+  <meta name="description" content="A slot machine of buzzwords that spins up impenetrable, meaningless corporate slogans." />
+  <link rel="stylesheet" href="/styles.css?v=2" />
+</head>
+<body class="email-body">
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <strong>CorporateSpeak&trade;</strong>
+      <span class="pill">SLOGAN ENGINE</span>
+    </div>
+    <div class="header-meta">
+      <a class="calibrate-link" href="/">← The Sync</a>
+      <a class="calibrate-link" href="/meeting">📅 Bad Meeting</a>
+    </div>
+  </header>
+
+  <main class="email-main">
+    <section class="email-hero">
+      <h1>Spin up a slogan that sounds<br />world-changing and means nothing.</h1>
+      <p class="email-sub">Three reels of pure linguistic garbage. Pull the lever. Ship it to marketing.</p>
+    </section>
+
+    <div class="slot-machine">
+      <div class="reels" id="reels">
+        <div class="reel" id="reel-0"><div class="reel-window"><span class="reel-item">—</span></div></div>
+        <div class="reel" id="reel-1"><div class="reel-window"><span class="reel-item">—</span></div></div>
+        <div class="reel" id="reel-2"><div class="reel-window"><span class="reel-item">—</span></div></div>
+      </div>
+      <button id="spin-btn" class="btn primary spin-btn">🎰 Pull the lever</button>
+      <p class="error" id="slogan-error" role="alert"></p>
+    </div>
+
+    <article class="slogan-output" id="output" hidden>
+      <div class="slogan-quote" id="slogan-text"></div>
+      <div class="email-actions">
+        <button class="btn ghost" id="copy-btn">Copy</button>
+        <button class="btn ghost" id="again-btn">Spin again</button>
+      </div>
+    </article>
+  </main>
+
+  <script src="/marquee.js?v=2"></script>
+
+  <script src="/nav.js?v=2"></script>
+  <script src="/slogan.js?v=2"></script>
+</body>
+</html>

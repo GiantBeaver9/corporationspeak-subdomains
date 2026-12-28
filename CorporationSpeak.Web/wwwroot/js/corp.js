@@ -8,25 +8,39 @@
   }
 
   const NAV_ITEMS = [
-    { href: "/", label: "HQ" },
+    { href: "/", label: "The Sync" },
+    { href: "/hq", label: "HQ" },
     { href: "/faas", label: "Friday aaS" },
     { href: "/greg", label: "Greg" },
     { href: "/nothing", label: "Nothing" },
     { href: "/status", label: "Status" },
     { href: "/enterprise", label: "Enterprise" },
-    { href: "/careers", label: "Careers" },
+    { href: "/reject", label: "Reject" },
     { href: "/sync", label: "Synergy" },
-    { href: "/hold", label: "Hold Queue" },
+    { href: "/hold", label: "Hold" },
     { href: "/docs", label: "Docs" }
   ];
 
   function currentPageKey() {
     const p = window.location.pathname.replace(/\/+$/, "") || "/";
+    if (p === "/") {
+      const sub = window.location.hostname.split(".")[0].toLowerCase();
+      if (sub === "hq" || sub === "subdomains") return "/hq";
+      if (sub === "faas" || sub === "friday") return "/faas";
+      if (sub === "greg" || sub === "rock") return "/greg";
+      if (sub === "nothing") return "/nothing";
+      if (sub === "status") return "/status";
+      if (sub === "enterprise") return "/enterprise";
+      if (sub === "careers" || sub === "jobs" || sub === "reject") return "/reject";
+      if (sub === "sync" || sub === "synergy") return "/sync";
+      if (sub === "hold" || sub === "support") return "/hold";
+      if (sub === "docs") return "/docs";
+    }
     if (p.startsWith("/faas") || p.startsWith("/friday")) return "/faas";
     for (const item of NAV_ITEMS) {
       if (item.href !== "/" && p.startsWith(item.href)) return item.href;
     }
-    return "/";
+    return "/hq";
   }
 
   function mountShell() {
@@ -89,11 +103,13 @@
               <span class="mono"> — Server: CorporationSpeak/0.0.0 (MiddleManagement)</span>
             </div>
             <div class="footer-links">
-              <a href="http://nothing.corporationspeak.com" target="_blank" rel="noopener">nothing.corporationspeak.com</a>
-              <a href="http://nothingapi.corporationspeak.com/api/v1/nothing" target="_blank" rel="noopener">nothingapi v1</a>
-              <a href="/faas">FaaS</a>
-              <a href="/status">Status</a>
-              <a href="/docs">API Docs</a>
+              <a href="/">The Sync</a>
+              <a href="/hq">Subdomains HQ</a>
+              <a href="/nothing">nothing.</a>
+              <a href="/greg">greg.</a>
+              <a href="/faas">faas.</a>
+              <a href="/status">status.</a>
+              <a href="/docs">docs.</a>
             </div>
           </div>
         </footer>`;
