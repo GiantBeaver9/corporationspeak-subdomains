@@ -13,6 +13,9 @@
     var ws = document.createElement('script');
     ws.src = '/wellness.js?v=1';
     (document.body || document.documentElement).appendChild(ws);
+    var ts = document.createElement('script');
+    ts.src = '/telemetry.js?v=1';
+    (document.body || document.documentElement).appendChild(ts);
   }
 })();
 

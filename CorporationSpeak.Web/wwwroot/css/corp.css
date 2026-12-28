@@ -902,3 +902,24 @@ dialog.corp-dialog::backdrop {
   color: var(--ink);
   text-decoration: underline;
 }
+
+
+/* ── Suite-wide marquee (from marquee.js) ── */
+.mcse-marquee {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  background: linear-gradient(90deg, #3b6cf0, #17b890);
+  color: #06101f;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  line-height: 1.5;
+}
+
+.mcse-marquee marquee {
+  display: block;
+  height: 1.5em;
+}

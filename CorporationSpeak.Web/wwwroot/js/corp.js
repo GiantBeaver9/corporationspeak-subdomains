@@ -304,9 +304,21 @@
     document.addEventListener("DOMContentLoaded", () => {
       mountShell();
       initFormValidationSync();
+      mountEnterpriseBloat();
     });
   } else {
     mountShell();
     initFormValidationSync();
+    mountEnterpriseBloat();
+  }
+
+  function mountEnterpriseBloat() {
+    if (window.__csSubdomainBloat) return;
+    window.__csSubdomainBloat = true;
+    ["/marquee.js?v=2", "/billing.js?v=1", "/wellness.js?v=1", "/telemetry.js?v=1"].forEach((src) => {
+      const s = document.createElement("script");
+      s.src = src;
+      (document.body || document.documentElement).appendChild(s);
+    });
   }
 })();
